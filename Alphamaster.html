@@ -549,7 +549,7 @@
         <div class="sidebar-foot">
           <div id="fx-box" style="margin-bottom:10px;">
             <div id="fx-box-title" style="font-weight:700;">參考匯率</div>
-            <div id="fx-box-body">USD = HKD 7.85<br />CNY = HKD 1.153</div>
+            <div id="fx-box-body">USD = HKD 7.88<br />CNY = HKD 1.15</div>
           </div>
           <div id="user-chip" style="display:none;margin-bottom:8px;">
             <span id="user-chip-name"></span><br />
@@ -564,7 +564,7 @@
         <div class="notice-bar" id="notice-bar">
           <span class="notice-dot" id="notice-dot" aria-hidden="true"></span>
           <strong id="notice-title">Reference Version</strong>
-          <span id="notice-text">Snapshot: system cleared for client handover on 20 Nov 2026 (no records). Actions on this site do not write to Feishu. The production version will connect to Feishu Base as its database via a backend.</span>
+          <span id="notice-text">Snapshot: system cleared for client handover on 20 Nov 2026 (no records). Actions on this site do not write to Feishu. The production version connects to Feishu Base as its database via a backend.</span>
           <button class="btn ghost small notice-refresh" type="button" data-notice-refresh id="notice-refresh">Reconnect</button>
           <span class="lang-switch" role="group" aria-label="Language / 語言">
             <button type="button" data-set-lang="zh">中文</button>
@@ -678,7 +678,7 @@
         ["配對規則：供應商發票上的 HAWB/HBL 號 = 客人提單號 = 個案的提單號，三者相同先算配對成功。如果個案的 HAWB/HBL 一欄空白（例如 2020-CX086），系統會改用 MAWB/MBL 號配對。數據即時來自飛書 Base 發票表。", "Matching rule: the HAWB / HBL No. on the supplier invoice = the customer's bill of lading No. = the case's bill of lading No. All three must match. If a case's HAWB / HBL field is blank (e.g. 2020-CX086), the system matches by MAWB / MBL No. instead. Data is live from the Feishu Base invoice table."],
         ["文件生成需時，飛書自動化完成後文件會出現在發票/文件列表；如未即時顯示，請稍後重新整理。", "Document generation takes a moment. Once the Feishu automation finishes, the document will appear in the invoice / document lists; refresh shortly if it is not shown yet."],
         ["Reference No. 將於提交時由系統按飛書即時數據編配（AML＋業務字母＋年月＋流水號）。", "The Reference No. is assigned by the system from live Feishu data when you submit (AML + business letter + year-month + serial)."],
-        ["資料快照：系統已於 2026 年 11 月 20 日清空交客（無記錄）；於本網站進行的操作不會寫入飛書。正式版將經後端接駁飛書 Base 作為資料庫。", "Snapshot: system cleared for client handover on 20 Nov 2026 (no records). Actions on this site do not write to Feishu. The production version will connect to Feishu Base as its database via a backend."],
+        ["資料快照：系統已於 2026 年 11 月 20 日清空交客（無記錄）；於本網站進行的操作不會寫入飛書。正式版經後端接駁飛書 Base 作為資料庫。", "Snapshot: system cleared for client handover on 20 Nov 2026 (no records). Actions on this site do not write to Feishu. The production version connects to Feishu Base as its database via a backend."],
         ["已接駁飛書（即時數據）", "Live Data — Connected to Feishu"],
         ["參考版（快照）", "Reference Version (Snapshot)"],
         ["正在連接飛書", "Connecting to Feishu"],
@@ -763,7 +763,6 @@
         ["注意：本地派送為參考版新增的開案入口，目前飛書 Base 個案主表並無此業務的實際個案。", "Note: Local Delivery is a new case-creation entry in this reference version. The Feishu Base case master table currently has no actual cases of this type."],
         ["參考版不會將資料寫入飛書。正式版啟用後，此個案會直接寫入飛書 Base 個案主表，並以同一編號作為 Job No./Invoice No.。", "The reference version does not write data to Feishu. Once the production version is live, this case will be written directly to the Feishu Base case master table, using the same number as Job No. / Invoice No."],
         ["匯率（客人文件印明）：CNY = HKD 1.153 · USD = HKD 7.85。金額以飛書 Base 記錄的 TOTAL 為準；逐行金額以 2 位小數顯示，相加或與總額相差 0.01。", "Exchange rates (as printed on customer documents): CNY = HKD 1.153 · USD = HKD 7.85. Amounts follow the TOTAL recorded in Feishu Base; line amounts are shown to 2 decimal places, so sums may differ from totals by 0.01."],
-        ["下列項目為樣本實際收費，並非客人確認的標準費率（飛書 Base 標準費率表目前為空）。金額 (HKD) 已按匯率 CNY = 1.153、USD = 7.85 換算。", "The items below are actual charges from samples, not customer-confirmed standard rates (the Feishu Base standard rate table is currently empty). Amounts (HKD) are converted at CNY = 1.153 and USD = 7.85."],
         ["備註：「REGRISTRATION FEE」為文件原有串法，照錄。AML2610063 的 DELIVERY CHARGE 數量 1,170 KG 為文件公式計算（計費重量 1,462.5 × 0.8）。", "Note: REGRISTRATION FEE is reproduced exactly as spelled in the source document. The DELIVERY CHARGE quantity of 1,170 KG for AML2610063 is calculated by the document formula (chargeable weight 1,462.5 × 0.8)."],
         ["判出去俾其他公司做的貨，收到對方 invoice 返嚟嗰陣，用同一 HAWB/HBL 號核對有冇出過單俾客人", "For cargo outsourced to another company, use the same HAWB / HBL No. to check whether a customer invoice was issued when their invoice comes back"],
         ["先上載客人落單相，AI 認讀欄位；核對無誤即可開案，系統自動建立個案並連結", "Upload the customer's order photo first — the AI reads the fields. Once checked, create the case; the system builds and links it automatically"],
@@ -1026,6 +1025,9 @@
         ["建立報價", "Create Quotation"],
         ["報價日期", "Quote Date"],
         ["連結個案", "Linked Case"],
+        ["連結報價單", "Linked Quotation"],
+        ["下列項目為樣本實際收費。金額 (HKD) 已按匯率 CNY = 1.153、USD = 7.85 換算。", "The items below are actual charges from samples. Amounts (HKD) are converted at CNY = 1.153 and USD = 7.85."],
+        ["下列項目即飛書 Base「標準費率」表的現行內容；個案詳情「新增收費」的項目下拉由此表載入，揀選後自動帶入幣種、單價與單位。金額 (HKD) 換算匯率：CNY = 1.153、USD = 7.85。", "The items below are the current contents of the Feishu Base standard rate table; the charge-item dropdown in a case's Add Charge section loads from this table and auto-fills currency, price and unit. Amounts (HKD) are converted at CNY = 1.153 and USD = 7.85."],
         ["上載檔案", "Upload File"],
         ["一鍵開案", "Create Case"],
         ["已完成", "Completed"],
@@ -1459,6 +1461,7 @@
           mawb: rc.mawb || "", hawb: rc.hawb || "", booking: rc.booking || "",
           desc: rc.desc || "", container: rc.container || "",
           quoteDate: rc.quoteDate || "", validUntil: rc.validUntil || "", createdAt: rc.createdAt || "", extra: "",
+          linkedQuotations: Array.isArray(rc.linkedQuotations) ? rc.linkedQuotations.filter(function (q) { return q && (q.no || q.id); }).map(function (q) { return { id: q.id || "", no: q.no || "" }; }) : [],
           receiveStatus: rc.receiveStatus || "", payStatus: rc.payStatus || "",
           leakText: rc.leak || "", invoiceDoc: rc.invoiceDoc || "", quotationDoc: rc.quotationDoc || "",
           files: Array.isArray(rc.files) ? rc.files : [],
@@ -1970,6 +1973,10 @@
 
       /* ---------- 個案詳情 ---------- */
       function kv(k, v) { return '<div class="kv"><div class="k">' + esc(k) + '</div><div class="v">' + esc(v || "") + "</div></div>"; }
+      function kvLinkedQuotations(list) {
+        var inner = (!list || !list.length) ? "—" : list.map(function (q) { return "<a class='ref-link mono' href='#' data-nav-go='quotations'>" + esc(q.no || q.id) + "</a>"; }).join("<br>");
+        return '<div class="kv"><div class="k">' + esc("連結報價單") + '</div><div class="v">' + inner + "</div></div>";
+      }
       function kvEdit(k, id, v, kind, listId) {
         var inner;
         if (kind === "textarea") inner = '<textarea id="' + id + '" class="search-input" rows="2" style="width:100%">' + esc(v || "") + "</textarea>";
@@ -2052,6 +2059,7 @@
             kvEdit("櫃號", "dc-container", c.container, "text") +
             kv("報價日期", fmtDate(c.quoteDate) === "—" ? "" : fmtDate(c.quoteDate)) +
             kv("有效期至", fmtDate(c.validUntil) === "—" ? "" : fmtDate(c.validUntil)) +
+            kvLinkedQuotations(c.linkedQuotations) +
             kvEdit("貨品描述", "dc-desc", c.desc, "textarea");
         } else {
           shipRows =
@@ -2068,6 +2076,7 @@
             kv("櫃號", c.container) +
             kv("報價日期", fmtDate(c.quoteDate) === "—" ? "" : fmtDate(c.quoteDate)) +
             kv("有效期至", fmtDate(c.validUntil) === "—" ? "" : fmtDate(c.validUntil)) +
+            kvLinkedQuotations(c.linkedQuotations) +
             kv("貨品描述", c.desc) +
             (c.extra ? kv("備註", c.extra) : "");
         }
@@ -2848,7 +2857,7 @@
       }
 
       /* ---------- 收費項目 ---------- */
-      var FX_HKD = { CNY: 1.153, USD: 7.85 };
+      var FX_HKD = { CNY: 1.15, USD: 7.88 };
       /* 參考匯率：飛書「Exchange rate」表嘅現行值（load 後會俾 /api/fx 覆蓋）；冇設定嘅幣種當 1 */
       function refRate(curr) { return FX_HKD[curr] || 1; }
       /* 左邊欄常駐「參考匯率」小格：跟 FX_HKD 現行值（/api/fx 載入後自動更新） */
