@@ -664,7 +664,7 @@
     <script>
       "use strict";
       var content = document.getElementById("content");
-      var state = { view: "dashboard", lang: "en", caseType: "全部", caseDir: "全部", caseStatus: "全部", casePort: "全部", caseQuery: "", caseSortKey: "created", caseSortDir: -1, detailRef: null, newType: "空運", openedIntakes: {}, docTriggers: defaultDocTriggers(), intakeAi: { stage: "idle", fileName: "", preview: "", openedRef: null }, statusNotice: null, supplierQuery: "", supplierSubmitted: "", dataMode: "loading", workerVersion: "", statusBusy: false, newCaseBusy: false, intakeBusy: false, intakeResult: null, chargeBusy: false, templateBusy: false, payBusy: false, chargeCardOpen: false, invoiceBusy: false, chargeNotice: null, invoiceNotice: null, pendingDeleteCharge: "", quoteStatus: "全部", quoteType: "全部", quoteCustomer: "全部", quoteQuery: "", quoteBusy: false, quoteNotice: null, invCat: "全部", invPay: "全部", invQuery: "", custQuery: "", custBusy: false, editCustId: "", custImport: null, custImportMsg: null, custEditBusy: false, custImportBusy: false, newQuoteId: "", newQuotePrefill: null, editCaseRef: "", caseEditBusy: false, caseEditErr: "", editChargeId: "", chargeEditBusy: false, chargeEditErr: "", editRateId: "", rateEditBusy: false, rateEditErr: "", rateCat: "全部" };
+      var state = { view: "dashboard", lang: "en", caseType: "全部", caseDir: "全部", caseStatus: "全部", casePort: "全部", caseQuery: "", caseSortKey: "created", caseSortDir: -1, detailRef: null, newType: "空運", openedIntakes: {}, docTriggers: defaultDocTriggers(), intakeAi: { stage: "idle", fileName: "", preview: "", openedRef: null }, statusNotice: null, supplierQuery: "", supplierSubmitted: "", dataMode: "loading", workerVersion: "", statusBusy: false, newCaseBusy: false, intakeBusy: false, intakeResult: null, chargeBusy: false, templateBusy: false, payBusy: false, chargeCardOpen: false, invoiceBusy: false, chargeNotice: null, invoiceNotice: null, pendingDeleteCharge: "", quoteStatus: "全部", quoteType: "全部", quoteCustomer: "全部", quoteQuery: "", quoteBusy: false, quoteNotice: null, refreshing: false, quoteDocWatch: null, invCat: "全部", invPay: "全部", invQuery: "", custQuery: "", custBusy: false, editCustId: "", custImport: null, custImportMsg: null, custEditBusy: false, custImportBusy: false, newQuoteId: "", newQuotePrefill: null, editCaseRef: "", caseEditBusy: false, caseEditErr: "", editChargeId: "", chargeEditBusy: false, chargeEditErr: "", editRateId: "", rateEditBusy: false, rateEditErr: "", rateCat: "全部" };
 
       /* ---------- 中英文切換（介面文字；貨物資料本身不翻譯） ---------- */
       var ZH_EN = [
@@ -682,6 +682,8 @@
         ["已接駁飛書（即時數據）", "Live Data — Connected to Feishu"],
         ["參考版（快照）", "Reference Version (Snapshot)"],
         ["正在連接飛書", "Connecting to Feishu"],
+        ["正在更新資料…", "Updating data…"],
+        ["已寫入飛書，正在重新讀取最新資料；完成後會自動顯示，唔使手動重新整理。", "Saved to Feishu. Reloading the latest data — it will appear automatically, no need to refresh manually."],
         ["正在建立落單記錄並上載相片…", "Creating the intake record and uploading the photo…"],
         ["已建立落單記錄，等待飛書 AI 認讀欄位（約需一至兩分鐘）…", "Intake record created. Waiting for the Feishu AI to read the fields (usually one to two minutes)…"],
         ["開案中：正在將落單狀態轉為「開案」，飛書自動化會即時建立個案…", "Opening the case: setting the intake status to Case Created — the Feishu automation will create the case…"],
@@ -1207,6 +1209,7 @@
       }
       var NAV_LABELS = { dashboard: ["總覽", "Dashboard"], cases: ["個案一覽", "Cases"], newcase: ["開新單", "New Case"], intake: ["落單認讀", "Order Intake"], invoices: ["發票", "Invoices"], quotations: ["報價", "Quotations"], suppliercheck: ["外判發票核對", "Supplier Invoice Check"], docs: ["文件", "Documents"], docsettings: ["文件生成設定", "Doc Generation Settings"], charges: ["收費項目", "Charge Items"], users: ["使用者管理", "User Management"] };
       function noticeInfo() {
+        if (state.refreshing && state.dataMode === "live") return { title: "正在更新資料…", text: "已寫入飛書，正在重新讀取最新資料；完成後會自動顯示，唔使手動重新整理。" + (state.workerVersion ? "（Worker " + state.workerVersion + "）" : ""), btn: "重新整理" };
         if (state.dataMode === "live") return { title: "已接駁飛書（即時數據）", text: "數據即時來自飛書 Base；於本網站進行的操作（開案、轉換狀態、落單開案）會直接寫入飛書。" + (state.workerVersion ? "（Worker " + state.workerVersion + "）" : ""), btn: "重新整理" };
         if (state.dataMode === "loading") return { title: "正在連接飛書", text: "正在向後端 Worker 查核飛書連接；連接成功後會自動轉為即時數據，其間先顯示資料快照。", btn: "重新連接" };
         return { title: "參考版（快照）", text: "後端 Worker 尚未設定飛書密鑰或暫時未能連接，現顯示空白快照（系統已於 2026 年 11 月 20 日清空交客）；於本網站進行的操作不會寫入飛書。" + (state.connectErr ? "（上次連接失敗：" + state.connectErr + "）" : ""), btn: "重新連接" };
@@ -1504,6 +1507,9 @@
         });
         return out;
       }
+      function normQuote(q) {
+        return { recordId: q.recordId || "", no: q.no || "", customerId: q.customerId || "", customer: q.customer || "", type: q.type || "", date: q.date || "", validUntil: q.validUntil || "", bizType: q.bizType || "", dir: q.dir || "", pol: q.pol || "", pod: q.pod || "", charges: q.charges || [], summary: q.summary || "", total: q.total == null ? 0 : q.total, status: q.status || "", cases: q.cases || [], hasFile: !!q.hasFile, fileToken: q.fileToken || "", fileExtra: q.fileExtra || "", fileName: q.fileName || "", remark: q.remark || "", creator: q.creator || "", createdAt: q.createdAt || "" };
+      }
       function applyLiveData(bodies) {
         CASES = (bodies.cases.cases || []).map(normCase);
         CHARGES = (bodies.charges.charges || []).map(function (ch) {
@@ -1525,9 +1531,7 @@
         PORTS = ((bodies.ports && bodies.ports.ports) || []).map(function (p) {
           return { recordId: p.recordId || "", name: p.name || "", code: p.code || "", type: p.type || "", country: p.country || "" };
         });
-        QUOTATIONS = ((bodies.quotations && bodies.quotations.quotations) || []).map(function (q) {
-          return { recordId: q.recordId || "", no: q.no || "", customerId: q.customerId || "", customer: q.customer || "", type: q.type || "", date: q.date || "", validUntil: q.validUntil || "", bizType: q.bizType || "", dir: q.dir || "", pol: q.pol || "", pod: q.pod || "", charges: q.charges || [], summary: q.summary || "", total: q.total == null ? 0 : q.total, status: q.status || "", cases: q.cases || [], hasFile: !!q.hasFile, fileToken: q.fileToken || "", fileExtra: q.fileExtra || "", fileName: q.fileName || "", remark: q.remark || "", creator: q.creator || "", createdAt: q.createdAt || "" };
-        });
+        QUOTATIONS = ((bodies.quotations && bodies.quotations.quotations) || []).map(normQuote);
         if (bodies.fx && bodies.fx.rates) FX_HKD = bodies.fx.rates;
         state.openedIntakes = {};
         rebuildTotals();
@@ -1597,9 +1601,70 @@
           });
         }).catch(function (e) { state.connectErr = (e && e.message) || "unknown"; enterSnapshot(); return false; });
       }
-      function refreshLive() {
+      function refreshLive(after) {
         if (state.dataMode !== "live") { connectLive(); return; }
-        fetchAllLive(true).then(function (bodies) { applyLiveData(bodies); render(); }).catch(function (e) { state.connectErr = (e && e.message) || "unknown"; enterSnapshot(); });
+        state.refreshing = true; render();
+        fetchAllLive(true).then(function (bodies) { state.refreshing = false; applyLiveData(bodies); render(); if (after) after(); }).catch(function (e) { state.refreshing = false; state.connectErr = (e && e.message) || "unknown"; enterSnapshot(); });
+      }
+
+      /* ---------- 報價 PDF 自動等候 ---------- */
+      /* 開完報價單之後，DocuGenius 自動化要約 1 分鐘先生成 PDF 寫入「報價檔案」；
+         呢段時間每 20 秒淨係讀一次報價表（輕量，唔行成個 bootstrap），一見到
+         檔案出現就自動更新列表並提示，唔使人手撳重新整理。最多等約 6 分鐘。 */
+      function quoteSignature() {
+        return QUOTATIONS.map(function (q) { return q.no + "|" + q.status + "|" + (q.hasFile ? "1" : "0"); }).join(";");
+      }
+      function stopQuoteDocWatch() {
+        if (state.quoteDocWatch && state.quoteDocWatch.timer) clearTimeout(state.quoteDocWatch.timer);
+        state.quoteDocWatch = null;
+      }
+      function startQuoteDocWatch(recordId, no) {
+        stopQuoteDocWatch();
+        var watch = { recordId: recordId, no: no, tries: 0, timer: null };
+        state.quoteDocWatch = watch;
+        var step = function () {
+          if (state.quoteDocWatch !== watch) return;
+          if (state.dataMode !== "live") { watch.timer = setTimeout(step, 20000); return; }
+          watch.tries++;
+          apiFetch("/api/quotations").then(function (r) {
+            if (state.quoteDocWatch !== watch) return;
+            if (r.status === 401 || r.status === 403) { stopQuoteDocWatch(); return; }
+            if (r.status === 200 && r.body && r.body.ok === true && Array.isArray(r.body.quotations)) {
+              var before = quoteSignature();
+              QUOTATIONS = r.body.quotations.map(normQuote);
+              var q = null;
+              for (var i = 0; i < QUOTATIONS.length; i++) { if (QUOTATIONS[i].recordId === recordId) { q = QUOTATIONS[i]; break; } }
+              /* 得閒先 render：中間冇變化就唔重畫，唔會打斷緊填緊嘅新報價表格。 */
+              if (quoteSignature() !== before) render();
+              if (q && q.hasFile) {
+                stopQuoteDocWatch();
+                state.quoteNotice = "報價 PDF 已生成：" + no + "，檔案欄已有「查看原檔」。";
+                render();
+                return;
+              }
+            }
+            if (watch.tries >= 18) {
+              stopQuoteDocWatch();
+              state.quoteNotice = "報價 PDF 仍未見到（DocuGenius 生成需時），請稍後撳「重新整理」再睇。";
+              render();
+              return;
+            }
+            watch.timer = setTimeout(step, 20000);
+          }).catch(function () {
+            if (state.quoteDocWatch !== watch) return;
+            if (watch.tries >= 18) { stopQuoteDocWatch(); return; }
+            watch.timer = setTimeout(step, 20000);
+          });
+        };
+        watch.timer = setTimeout(step, 20000);
+      }
+      function scrollToQuoteRow(no) {
+        var el = document.getElementById("qrow-" + no);
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth", block: "center" });
+          el.style.outline = "2px solid #f5a623";
+          setTimeout(function () { el.style.outline = ""; }, 5000);
+        }
       }
 
       /* ---------- 文件縮圖與預覽 ---------- */
@@ -2587,7 +2652,7 @@
           var fileCell = q.hasFile ? viewFileBtn(q.fileToken, q.fileExtra) : '<button type="button" class="btn btn-ghost" style="padding:2px 8px;font-size:12px" data-action="quote-upload-btn" data-qid="' + esc(q.recordId) + '">上載檔案</button><input type="file" class="quote-file-input" data-qid="' + esc(q.recordId) + '" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.webp" style="display:none">';
           var caseCell = q.cases && q.cases.length ? q.cases.map(function (r) { return "<a class='ref-link mono' href='#' data-open-case='" + esc(r) + "'>" + esc(r) + "</a>"; }).join("<br>") : '<span class="muted">—</span>';
           var actCell = (q.status === "Awarded" && q.type !== "長期報價" && !(q.cases && q.cases.length)) ? '<button type="button" class="btn" style="padding:2px 10px;font-size:12px" data-action="quote-create-case" data-qid="' + esc(q.recordId) + '">一鍵開案</button>' : "";
-          return "<tr><td data-label='Quotation No.'><span class='mono'><strong>" + esc(q.no) + "</strong></span>" + (q.creator ? "<div class='muted small'>建立者：" + esc(q.creator) + "</div>" : "") + "</td>" +
+          return "<tr id=\"qrow-" + esc(q.no) + "\"><td data-label='Quotation No.'><span class='mono'><strong>" + esc(q.no) + "</strong></span>" + (q.creator ? "<div class='muted small'>建立者：" + esc(q.creator) + "</div>" : "") + "</td>" +
             "<td data-label='客戶'>" + esc(q.customer || "—") + "</td>" +
             "<td data-label='類別'>" + (q.type === "長期報價" ? '<span class="badge badge-warn">長期報價</span>' : '<span class="badge badge-info">跟Job報價</span>') + "</td>" +
             "<td data-label='報價日期'>" + fmtDate(q.date) + (q.validUntil ? "<div class='muted small'>有效期至 " + fmtDate(q.validUntil) + "</div>" : "") + "</td>" +
@@ -3716,7 +3781,13 @@
             state.quoteBusy = true;
             apiJson("/api/quotations/" + encodeURIComponent(sel.getAttribute("data-qid")), "PATCH", { status: canon(sel.value) }).then(function (r) {
               state.quoteBusy = false;
-              if (r.status === 200 && r.body && r.body.ok) refreshLive();
+              if (r.status === 200 && r.body && r.body.ok) {
+                /* 即時顯示新狀態，唔使等成個 bootstrap 讀返嚟；refreshLive 隨後再對一次數。 */
+                var qid = sel.getAttribute("data-qid");
+                for (var i = 0; i < QUOTATIONS.length; i++) { if (QUOTATIONS[i].recordId === qid && r.body.status) { QUOTATIONS[i].status = r.body.status; break; } }
+                render();
+                refreshLive();
+              }
               else { alert("更新報價狀態失敗：" + apiErrorText(r, "未知錯誤")); render(); }
             }).catch(function () { state.quoteBusy = false; alert("更新報價狀態失敗：網絡錯誤"); render(); });
           });
@@ -3776,9 +3847,12 @@
             apiJson("/api/quotations", "POST", payload).then(function (r) {
               state.quoteBusy = false;
               if ((r.status === 200 || r.status === 201) && r.body && r.body.ok) {
-                state.quoteNotice = "報價單已建立：" + (r.body.no || "");
+                state.quoteNotice = "報價單已建立：" + (r.body.no || "") + "；報價 PDF 生成緊，生成後會自動顯示，唔使手動重新整理。";
                 state.quoteStatus = "全部"; state.quoteType = "全部"; state.quoteCustomer = "全部"; state.quoteQuery = "";
-                refreshLive();
+                var newNo = r.body.no || "";
+                var newId = r.body.recordId || "";
+                refreshLive(function () { if (newNo) scrollToQuoteRow(newNo); });
+                if (newId && newNo) startQuoteDocWatch(newId, newNo);
               } else {
                 if (btn) { btn.disabled = false; btn.textContent = trText("建立報價"); }
                 if (result) result.innerHTML = trText('<div class="alert-box"><span>建立失敗，未有寫入飛書：' + esc(apiErrorText(r, "未知錯誤")) + "</span></div>");
