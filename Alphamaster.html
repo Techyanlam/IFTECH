@@ -1508,7 +1508,7 @@
         return out;
       }
       function normQuote(q) {
-        return { recordId: q.recordId || "", no: q.no || "", customerId: q.customerId || "", customer: q.customer || "", type: q.type || "", date: q.date || "", validUntil: q.validUntil || "", bizType: q.bizType || "", dir: q.dir || "", pol: q.pol || "", pod: q.pod || "", charges: q.charges || [], summary: q.summary || "", total: q.total == null ? 0 : q.total, status: q.status || "", cases: q.cases || [], hasFile: !!q.hasFile, fileToken: q.fileToken || "", fileExtra: q.fileExtra || "", fileName: q.fileName || "", remark: q.remark || "", creator: q.creator || "", createdAt: q.createdAt || "" };
+        return { recordId: q.recordId || "", no: q.no || "", customerId: q.customerId || "", customer: q.customer || "", type: q.type || "", date: q.date || "", validUntil: q.validUntil || "", bizType: q.bizType || "", dir: q.dir || "", pol: q.pol || "", pod: q.pod || "", charges: q.charges || [], summary: q.summary || "", total: q.total == null ? 0 : q.total, status: q.status || "", cases: q.cases || [], caseIds: q.caseIds || [], hasFile: !!q.hasFile, fileToken: q.fileToken || "", fileExtra: q.fileExtra || "", fileName: q.fileName || "", remark: q.remark || "", creator: q.creator || "", createdAt: q.createdAt || "" };
       }
       function applyLiveData(bodies) {
         CASES = (bodies.cases.cases || []).map(normCase);
@@ -2344,7 +2344,7 @@
       }
       function quoteOptionsHtml() {
         var eligible = QUOTATIONS.filter(function (q) {
-          return q.status === "Awarded" && q.type === "跟Job報價" && !(q.caseIds && q.caseIds.length);
+          return q.status === "Awarded" && q.type === "跟Job報價" && !(q.caseIds && q.caseIds.length) && !(q.cases && q.cases.length);
         });
         var opts = '<option value="">— 不用報價單 —</option>';
         if (!eligible.length) return opts + '<option value="" disabled>沒有可開案的報價單</option>';
@@ -3944,9 +3944,26 @@
                 TOTALS[nc.ref] = { rev: 0, cost: 0 };
                 var qid = state.newQuoteId;
                 var qpre = state.newQuotePrefill;
+                var copiedCharges = [];
                 var finishNewCase = function (copied, failed, linked, attached) {
                   state.newQuoteId = "";
                   state.newQuotePrefill = null;
+                  /* 開案後即刻更新本地資料，唔使等重新整理：已連結嘅報價單寫入
+                     新個案嘅 linkedQuotations，已抄入嘅收費行加返入 CHARGES
+                     （金額按飛書 AMOUNT 公式計：逐行匯率優先，否則 CNY 1.153 /
+                     USD 7.85），小計經 rebuildTotals 重計，開詳情即刻見到。 */
+                  if (copiedCharges.length) {
+                    var copiedSum = 0;
+                    copiedCharges.forEach(function (cc) {
+                      var rt = (cc.ch.rate > 0 ? cc.ch.rate : (cc.ch.curr === "CNY" ? 1.153 : cc.ch.curr === "USD" ? 7.85 : 1));
+                      var amt = (Number(cc.ch.price) || 0) * (Number(cc.ch.qty) || 0) * rt;
+                      copiedSum += amt;
+                      CHARGES.push({ recordId: cc.recordId, "case": nc.ref, name: cc.ch.name, cat: "向客收費", curr: cc.ch.curr || "HKD", price: cc.ch.price, rate: cc.ch.rate || 0, unit: cc.ch.unit || "", qty: cc.ch.qty, amount: amt });
+                    });
+                    nc.revTotal = (nc.revTotal || 0) + copiedSum;
+                    rebuildTotals();
+                  }
+                  if (linked && qid) nc.linkedQuotations = [{ id: qid, no: (qpre && qpre.no) || "" }];
                   render();
                   var res3 = document.getElementById("newcase-result");
                   if (res3) {
@@ -3982,7 +3999,7 @@
                     }
                     var ch = qcharges[ci++];
                     apiJson("/api/cases/" + encodeURIComponent(nc.recordId) + "/charges", "POST", { name: ch.name, cat: "向客收費", curr: ch.curr || "HKD", price: ch.price, unit: ch.unit || undefined, qty: ch.qty, rate: ch.rate || undefined }).then(function (cr) {
-                      if (cr.body && cr.body.ok) copied++; else failed++;
+                      if (cr.body && cr.body.ok) { copied++; if (cr.body.recordId) copiedCharges.push({ recordId: cr.body.recordId, ch: ch }); } else failed++;
                       stepQ();
                     }).catch(function () { failed++; stepQ(); });
                   };
