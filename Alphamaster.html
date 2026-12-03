@@ -664,7 +664,7 @@
     <script>
       "use strict";
       var content = document.getElementById("content");
-      var state = { view: "dashboard", lang: "en", caseType: "全部", caseDir: "全部", caseStatus: "全部", casePort: "全部", caseQuery: "", caseSortKey: "created", caseSortDir: -1, detailRef: null, newType: "空運", openedIntakes: {}, docTriggers: defaultDocTriggers(), intakeAi: { stage: "idle", fileName: "", preview: "", openedRef: null }, statusNotice: null, supplierQuery: "", supplierSubmitted: "", dataMode: "loading", workerVersion: "", statusBusy: false, newCaseBusy: false, intakeBusy: false, intakeResult: null, chargeBusy: false, templateBusy: false, payBusy: false, chargeCardOpen: false, invoiceBusy: false, chargeNotice: null, invoiceNotice: null, pendingDeleteCharge: "", quoteStatus: "全部", quoteType: "全部", quoteCustomer: "全部", quoteQuery: "", quoteBusy: false, quoteNotice: null, refreshing: false, quoteDocWatch: null, invCat: "全部", invPay: "全部", invQuery: "", custQuery: "", custBusy: false, editCustId: "", custImport: null, custImportMsg: null, custEditBusy: false, custImportBusy: false, newQuoteId: "", newQuotePrefill: null, editCaseRef: "", caseEditBusy: false, caseEditErr: "", editChargeId: "", chargeEditBusy: false, chargeEditErr: "", editRateId: "", rateEditBusy: false, rateEditErr: "", rateCat: "全部" };
+      var state = { view: "dashboard", lang: "en", caseType: "全部", caseDir: "全部", caseStatus: "全部", casePort: "全部", caseQuery: "", caseSortKey: "created", caseSortDir: -1, detailRef: null, newType: "空運", openedIntakes: {}, docTriggers: defaultDocTriggers(), intakeAi: { stage: "idle", fileName: "", preview: "", openedRef: null }, statusNotice: null, supplierQuery: "", supplierSubmitted: "", dataMode: "loading", workerVersion: "", statusBusy: false, newCaseBusy: false, intakeBusy: false, intakeResult: null, chargeBusy: false, templateBusy: false, payBusy: false, chargeCardOpen: false, invoiceBusy: false, chargeNotice: null, invoiceNotice: null, pendingDeleteCharge: "", quoteStatus: "全部", quoteType: "全部", quoteCustomer: "全部", quoteQuery: "", quoteBusy: false, quoteNotice: null, refreshing: false, quoteDocWatch: null, invCat: "全部", invPay: "全部", invQuery: "", custQuery: "", custBusy: false, editCustId: "", custImport: null, custImportMsg: null, custEditBusy: false, custImportBusy: false, newQuoteId: "", newQuotePrefill: null, newCustomerId: "", editCaseRef: "", caseEditBusy: false, caseEditErr: "", editChargeId: "", chargeEditBusy: false, chargeEditErr: "", editRateId: "", rateEditBusy: false, rateEditErr: "", rateCat: "全部" };
 
       /* ---------- 中英文切換（介面文字；貨物資料本身不翻譯） ---------- */
       var ZH_EN = [
@@ -1151,6 +1151,8 @@
         ["總額", "Total"],
         ["— 不用報價單 —", "— No quotation —"],
         ["沒有可開案的報價單", "No quotations available to open a case"],
+        ["請先選擇客戶", "Please choose a customer first"],
+        ["此客戶沒有可開案的報價單", "No quotations available for this customer"],
         ["以下收費項目會喺開案後一併加入個案：", "These charges will be added to the case after it is created:"],
         ["此報價單冇收費項目", "This quotation has no charge lines"],
         ["收費已帶入", "charges copied"],
@@ -1293,6 +1295,7 @@
         return Number(n).toLocaleString("en-US", { maximumFractionDigits: 3 });
       }
       function fmtDate(d) { return d ? d.replace(/-/g, "/") : "—"; }
+      function todayStr() { var d = new Date(); var m = d.getMonth() + 1, day = d.getDate(); return d.getFullYear() + "-" + (m < 10 ? "0" : "") + m + "-" + (day < 10 ? "0" : "") + day; }
       function totals(ref) { return TOTALS[ref] || { rev: 0, cost: 0 }; }
       function profit(ref) { var t = totals(ref); return t.rev - t.cost; }
       function hasLeak(ref) {
@@ -2343,13 +2346,31 @@
         return opts;
       }
       function quoteOptionsHtml() {
+        var custId = state.newCustomerId || "";
+        var today = todayStr();
         var eligible = QUOTATIONS.filter(function (q) {
-          return q.status === "Awarded" && q.type === "跟Job報價" && !(q.caseIds && q.caseIds.length) && !(q.cases && q.cases.length);
+          if (q.status !== "Awarded" || q.type !== "跟Job報價") return false;
+          if (q.caseIds && q.caseIds.length) return false;
+          if (q.cases && q.cases.length) return false;
+          if (custId && q.customerId !== custId) return false;
+          if (q.validUntil && q.validUntil < today) return false;
+          return true;
+        });
+        eligible.sort(function (a, b) {
+          var da = a.date || a.createdAt || "", db = b.date || b.createdAt || "";
+          if (db < da) return -1;
+          if (db > da) return 1;
+          if (b.no < a.no) return -1;
+          if (b.no > a.no) return 1;
+          return 0;
         });
         var opts = '<option value="">— 不用報價單 —</option>';
-        if (!eligible.length) return opts + '<option value="" disabled>沒有可開案的報價單</option>';
+        if (!custId) return opts + '<option value="" disabled>請先選擇客戶</option>';
+        if (!eligible.length) return opts + '<option value="" disabled>此客戶沒有可開案的報價單</option>';
         eligible.forEach(function (q) {
-          opts += '<option value="' + esc(q.recordId) + '"' + (q.recordId === state.newQuoteId ? " selected" : "") + ">" + esc(q.no + " — " + (q.customer || "") + " — HKD " + fmt(q.total || 0)) + "</option>";
+          var label = q.no + " — " + (q.customer || "") + " — HKD " + fmt(q.total || 0);
+          if (q.validUntil) label += " — Valid until " + fmtDate(q.validUntil);
+          opts += '<option value="' + esc(q.recordId) + '"' + (q.recordId === state.newQuoteId ? " selected" : "") + ">" + esc(label) + "</option>";
         });
         return opts;
       }
@@ -2396,8 +2417,8 @@
           (t === "本地派送" ? '<div class="note-box" style="margin-bottom:16px">本地派送沒有落單表格，客人以電郵通知；此頁面供人手開案之用（電郵格式樣本待客人提供）。</div>' +
             (live ? "" : '<div class="note-box" style="margin-bottom:16px">注意：本地派送為參考版新增的開案入口，目前飛書 Base 個案主表並無此業務的實際個案。</div>') : "") +
           '<form id="newcase-form" class="card"><div class="form-grid">' +
+          '<div class="field wide"><label for="nf-customer">客戶（由客戶資料庫選擇，自動填入 Shipper）</label><select id="nf-customer">' + customerOptionsHtml(state.newCustomerId || pre.customerId || "") + "</select></div>" +
           '<div class="field wide"><label for="nf-quotation">報價單（揀已批核嘅報價單，自動填入客戶／資料／收費）</label><select id="nf-quotation">' + quoteOptionsHtml() + "</select></div>" +
-          '<div class="field wide"><label for="nf-customer">客戶（由客戶資料庫選擇，自動填入 Shipper）</label><select id="nf-customer">' + customerOptionsHtml(pre.customerId || "") + "</select></div>" +
           fields + "</div>" +
           quoteBox +
           '<div id="nc-addcust" class="note-box" style="display:none; margin-bottom:16px">' +
@@ -3948,6 +3969,7 @@
                 var finishNewCase = function (copied, failed, linked, attached) {
                   state.newQuoteId = "";
                   state.newQuotePrefill = null;
+                  state.newCustomerId = "";
                   /* 開案後即刻更新本地資料，唔使等重新整理：已連結嘅報價單寫入
                      新個案嘅 linkedQuotations，已抄入嘅收費行加返入 CHARGES
                      （金額按飛書 AMOUNT 公式計：逐行匯率優先，否則 CNY 1.153 /
@@ -4032,9 +4054,13 @@
               var panel = document.getElementById("nc-addcust");
               if (custSel.value === "__new__") { if (panel) panel.style.display = ""; return; }
               if (panel) panel.style.display = "none";
+              state.newCustomerId = custSel.value || "";
+              if (state.newQuoteId) { state.newQuoteId = ""; state.newQuotePrefill = null; }
               var c = null;
               CUSTOMERS.forEach(function (x) { if (x.recordId === custSel.value) c = x; });
               if (c) { var sh = document.getElementById("nf-shipper"); if (sh) sh.value = c.name; }
+              var qs = document.getElementById("nf-quotation");
+              if (qs) { qs.innerHTML = trText(quoteOptionsHtml()); qs.value = ""; }
             });
           }
               var quoteSel = document.getElementById("nf-quotation");
@@ -4046,6 +4072,7 @@
                   QUOTATIONS.forEach(function (x) { if (x.recordId === qid) q = x; });
                   if (!q) { state.newQuoteId = ""; state.newQuotePrefill = null; render(); return; }
                   state.newQuoteId = qid;
+                  state.newCustomerId = q.customerId || "";
                   if (q.bizType === "空運" || q.bizType === "海運" || q.bizType === "本地派送") state.newType = q.bizType;
                   state.newQuotePrefill = { customerId: q.customerId || "", customerName: q.customer || "", shipper: q.customer || "", dir: q.dir || "", pol: q.pol || "", pod: q.pod || "", charges: q.charges || [], summary: q.summary || "", total: q.total || 0, no: q.no || "" };
                   render();
@@ -4074,6 +4101,9 @@
               CUSTOMERS.forEach(function (x) { if (x.recordId === mapped.recordId) found = true; });
               if (!found) CUSTOMERS.push(mapped);
               if (custSel) { custSel.innerHTML = trText(customerOptionsHtml(mapped.recordId)); custSel.value = mapped.recordId; }
+              state.newCustomerId = mapped.recordId;
+              var qs2 = document.getElementById("nf-quotation");
+              if (qs2) { qs2.innerHTML = trText(quoteOptionsHtml()); qs2.value = ""; }
               var sh2 = document.getElementById("nf-shipper"); if (sh2) sh2.value = mapped.name;
               var panel = document.getElementById("nc-addcust"); if (panel) panel.style.display = "none";
             }).catch(function (e) {
