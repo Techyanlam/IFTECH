@@ -2165,6 +2165,12 @@
           '<div class="s"><div class="k">利潤 (HKD)</div><div class="v' + (p < 0 ? " neg" : "") + '">' + fmt(p) + "</div></div>" +
           "</div></div>";
 
+        if (state.chargeNotice && state.chargeNotice.ref === ref) {
+          var cn = state.chargeNotice;
+          h += cn.error
+            ? '<div class="alert-box" style="margin-bottom:12px"><span aria-hidden="true">⚠</span><span>' + esc(cn.error) + "</span></div>"
+            : '<div class="gen-notice" style="margin-bottom:12px"><strong>' + esc(cn.msg || "") + "</strong></div>";
+        }
         h += '<h2 class="section-title">收費明細 — 向客收費</h2>';
         h += revCharges.length ? chargeTable(revCharges, t.rev, "向客收費小計 (HKD)", state.dataMode === "live") : '<div class="note-box">本案暫無向客收費記錄。</div>';
         h += '<h2 class="section-title">收費明細 — 供應商成本</h2>';
@@ -2174,12 +2180,6 @@
         h += '<div class="card" style="margin-top:18px"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h2 class="section-title" style="margin:0">新增收費（輸入發票內容）</h2>' +
           '<button type="button" class="btn btn-ghost" data-action="toggle-charge-card" aria-expanded="' + (state.chargeCardOpen ? "true" : "false") + '">' + (state.chargeCardOpen ? "－ 收起" : "＋ 展開") + "</button></div>";
         if (state.chargeCardOpen) {
-        if (state.chargeNotice && state.chargeNotice.ref === ref) {
-          var cn = state.chargeNotice;
-          h += cn.error
-            ? '<div class="alert-box" style="margin-bottom:12px"><span aria-hidden="true">⚠</span><span>' + esc(cn.error) + "</span></div>"
-            : '<div class="gen-notice" style="margin-bottom:12px"><strong>' + esc(cn.msg || "") + "</strong></div>";
-        }
         if (state.dataMode !== "live") {
           h += '<div class="note-box">新增收費需連接飛書即時數據後先可以使用。</div>';
         } else {
