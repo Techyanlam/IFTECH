@@ -548,6 +548,10 @@
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M17.5 15.3c2 .6 3.4 2.2 4 4.7"/></svg>
           <span data-nav-label>User Management</span>
         </button>
+        <button class="nav-btn" data-nav="manual" type="button">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M8 7h8M8 11h6"/></svg>
+          <span data-nav-label>User Guide</span>
+        </button>
         <div class="sidebar-foot">
           <div id="fx-box" style="margin-bottom:10px;">
             <div id="fx-box-title" style="font-weight:700;">參考匯率</div>
@@ -1212,7 +1216,7 @@
         if (state.lang !== "en" || s == null) return s;
         return String(s).replace(ZH_EN_RE, function (m) { return ZH_EN_MAP[m]; });
       }
-      var NAV_LABELS = { dashboard: ["總覽", "Dashboard"], cases: ["個案一覽", "Cases"], newcase: ["開新單", "New Case"], intake: ["落單認讀", "Order Intake"], invoices: ["發票", "Invoices"], quotations: ["報價", "Quotations"], suppliercheck: ["外判發票核對", "Supplier Invoice Check"], docs: ["文件", "Documents"], docsettings: ["文件生成設定", "Doc Generation Settings"], charges: ["收費項目", "Charge Items"], users: ["使用者管理", "User Management"] };
+      var NAV_LABELS = { dashboard: ["總覽", "Dashboard"], cases: ["個案一覽", "Cases"], newcase: ["開新單", "New Case"], intake: ["落單認讀", "Order Intake"], invoices: ["發票", "Invoices"], quotations: ["報價", "Quotations"], suppliercheck: ["外判發票核對", "Supplier Invoice Check"], docs: ["文件", "Documents"], docsettings: ["文件生成設定", "Doc Generation Settings"], charges: ["收費項目", "Charge Items"], customers: ["客戶", "Customers"], users: ["使用者管理", "User Management"], manual: ["使用手冊", "User Guide"] };
       function noticeInfo() {
         if (state.refreshing && state.dataMode === "live") return { title: "正在更新資料…", text: "已寫入飛書，正在重新讀取最新資料；完成後會自動顯示，唔使手動重新整理。" + (state.workerVersion ? "（Worker " + state.workerVersion + "）" : ""), btn: "重新整理" };
         if (state.dataMode === "live") return { title: "已接駁飛書（即時數據）", text: "數據即時來自飛書 Base；於本網站進行的操作（開案、轉換狀態、落單開案）會直接寫入飛書。" + (state.workerVersion ? "（Worker " + state.workerVersion + "）" : ""), btn: "重新整理" };
@@ -3273,7 +3277,8 @@
         else if (state.view === "charges") html = viewCharges();
         else if (state.view === "customers") html = viewCustomers();
         else if (state.view === "users") html = viewUsers();
-        content.innerHTML = trText(html);
+        else if (state.view === "manual") html = viewManual();
+        content.innerHTML = state.view === "manual" ? html : trText(html);
         applyStaticLang();
         updateBadges();
         document.querySelectorAll(".nav-btn").forEach(function (b) {
@@ -4653,6 +4658,105 @@
           if (state.view === "users") render();
         }).catch(function () { USERS_CACHE.error = "load_failed"; USERS_CACHE.loaded = true; if (state.view === "users") render(); });
       }
+      function viewManual() {
+        var en = state.lang === "en";
+        var t = function (zh, eng) { return en ? eng : zh; };
+        var sec = function (title, nav, bodyHtml, open) {
+          var jump = nav ? ' <button type="button" class="preview-link" data-nav-go="' + nav + '" style="margin-left:8px;font-size:13px">' + t("前往此頁 →", "Open page →") + "</button>" : "";
+          return '<details class="card" style="margin-bottom:12px"' + (open ? " open" : "") + '>' +
+            '<summary style="cursor:pointer;font-weight:700;font-size:16px;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px">' +
+            '<span>' + title + jump + '</span><span class="small muted">' + t("展開 / 收起", "Expand / Collapse") + "</span></summary>" +
+            '<div style="margin-top:12px;border-top:1px solid var(--line);padding-top:12px">' + bodyHtml + "</div></details>";
+        };
+        var h = '<div class="page-head"><div><h1>' + t("使用手冊（v2.0）", "User Guide (v2.0)") + '</h1>' +
+          '<div class="sub">' + t("ALPHA MASTER LOGISTICS 物流管理系統 — 全部 12 大功能模組、自動化文件及對帳單操作指南（2026-12-12）", "ALPHA MASTER LOGISTICS Management System — Complete guide for all 12 modules, automated documents & monthly statements (2026-12-12)") + '</div></div>' +
+          '<button type="button" class="btn ghost" onclick="window.print()">' + t("列印 / 另存 PDF", "Print / Save PDF") + "</button></div>";
+
+        h += '<div class="card" style="margin-bottom:14px">' +
+          '<h2 class="section-title" style="margin-top:0">' + t("核心規則與日常流程", "Core Rules & Daily Workflow") + '</h2>' +
+          '<ul style="margin:6px 0 12px;padding-left:20px;line-height:1.75">' +
+          '<li><strong>' + t("一宗個案 = 一行記錄：", "One Case = One Record: ") + '</strong>' + t("由報價、下單、出提單、計費、開票到收款結案，全程在同一宗個案追蹤。", "Track every shipment end-to-end from quotation, booking, B/L, billing, invoicing to payment and closure.") + '</li>' +
+          '<li><strong>' + t("利潤與漏開票檢查：", "Profit & Missing-Invoice Check: ") + '</strong>' + t("利潤 = 向客收費 − 供應商成本；若已收供應商發票但未向客人開票，總覽頁會自動發出警告。", "Profit = Customer Charges − Supplier Costs. If a supplier invoice is recorded without a customer invoice, Dashboard flags a warning automatically.") + '</li>' +
+          '<li><strong>' + t("唯一數據來源：", "Single Source of Truth: ") + '</strong>' + t("所有操作即時寫入飛書 Base；如見頂部顯示「參考版（快照）」，請稍後按「重新整理」。系統於總覽、個案一覽及報價頁會每 60 秒自動背景更新。", "All edits save live to Feishu Base. If the top banner shows Snapshot, click Refresh shortly. Dashboard, Cases, and Quotations auto-refresh in the background every 60 seconds.") + '</li>' +
+          '</ul>' +
+          '<div class="table-wrap"><table class="data"><thead><tr><th>' + t("編號類型", "Reference Type") + '</th><th>' + t("格式", "Format") + '</th><th>' + t("例子", "Example") + '</th></tr></thead><tbody>' +
+          '<tr><td>' + t("空運個案", "Air Freight Case") + '</td><td class="mono">AMLA + YYMM + 3 digits</td><td class="mono">AMLA2612001</td></tr>' +
+          '<tr><td>' + t("海運個案", "Sea Freight Case") + '</td><td class="mono">AMLS + YYMM + 3 digits</td><td class="mono">AMLS2612001</td></tr>' +
+          '<tr><td>' + t("報價單", "Quotation") + '</td><td class="mono">AMQ + YYMM + 3 digits</td><td class="mono">AMQ2612001</td></tr>' +
+          '<tr><td>' + t("月結對帳單", "Monthly Statement") + '</td><td class="mono">STM-YYYYMM-NNN</td><td class="mono">STM-202612-001</td></tr>' +
+          '</tbody></table></div></div>';
+
+        h += sec(t("① 總覽（Dashboard）", "1. Dashboard"), "dashboard",
+          '<ul style="margin:0;padding-left:20px;line-height:1.75">' +
+          '<li>' + t("顯示 6 項實時指標：個案總數、已開票總額（客人發票）、供應商成本總額、利潤總額、漏開票宗數、待核對落單份數。", "Shows 6 live KPIs: Total Cases, Customer Invoiced Total, Supplier Cost Total, Total Profit, Missing-Invoice Alerts, and Pending Order Intakes.") + '</li>' +
+          '<li>' + t("若有「漏開票警告」，點擊個案編號可直接跳入補開票；點擊「最近個案」可快速開啟最新 6 宗訂單。", "Click any case under Missing-Invoice Alerts to open it directly, or view the 6 most recent cases below.") + '</li>' +
+          '</ul>', true);
+
+        h += sec(t("② 個案一覽（Cases）與個案詳情", "2. Cases & Case Detail"), "cases",
+          '<ul style="margin:0;padding-left:20px;line-height:1.75">' +
+          '<li><strong>' + t("篩選與排序：", "Filter & Sort: ") + '</strong>' + t("可按業務類型、方向、8 個流程狀態、港口篩選或搜尋 Reference No.；點擊表頭可排序（預設建立日期由新到舊）。", "Filter by business type, direction, 8 workflow statuses, port, or search by Reference No. Click any column header to sort (default: newest first).") + '</li>' +
+          '<li><strong>' + t("轉換狀態與自動出文件：", "Status & Auto Documents: ") + '</strong>' + t("狀態順序為 報價 → 客人已下單 → 向供應商落單 → 生成提單 → 已完成 → 開票 → 已收款 → 結案。轉至「報價」、「生成提單」或「開票」會自動觸發飛書 DocuGenius 生成對應 PDF。", "Status flow: Needs Quotation → Customer Ordered → Ordered to Supplier → Generating B/L → Completed → Invoiced → Paid → Closed. Switching to Needs Quotation, Generating B/L, or Invoiced automatically triggers DocuGenius PDF generation.") + '</li>' +
+          '<li><strong>' + t("編輯船期／貨物資料：", "Edit Shipment Info: ") + '</strong>' + t("按「編輯資料」行內修改 Shipper、Consignee、航線、航班、ETD/ETA、件數、重量、MAWB/HAWB/HBL 等。文字欄清空會清走舊值；數字與日期留空則保留舊值。", "Click Edit to update Shipper, Consignee, route, flight/vessel, ETD/ETA, PCS, weights, MAWB/HAWB/HBL inline. Clearing a text field blanks it; leaving numbers/dates empty keeps the existing value.") + '</li>' +
+          '<li><strong>' + t("收費明細（新增／範本／編輯／刪除）：", "Charges (Add / Template / Edit / Delete): ") + '</strong>' + t("展開「新增收費」可單行加入或按標準費率範本批次加入；每行可填自訂匯率覆蓋預設匯率。按「編輯」可修改單行；按「刪除」需按兩次確認（「刪除」→「確認刪除？」），結果提示會顯示在收費表上方。單行即時更新，個案總額約 30 秒後自動更新。", "Expand Add Charge to add a single line or batch-add from standard rate templates; custom per-row FX rate overrides the default rate. Click Edit to modify inline; Delete requires two clicks (Delete → Confirm Delete?) with status shown above the table. Row amounts update immediately; case totals auto-refresh after ~30 seconds.") + '</li>' +
+          '<li><strong>' + t("手動生成發票與附件：", "Manual Invoice & Attachments: ") + '</strong>' + t("有向客收費後可按「生成發票（今日日期）」；頁面底部「個案附件」可直接按「查看原檔」打開 PDF。", "Once customer charges exist, you can click Generate Invoice (Today). All attached PDFs appear under Case Attachments with View Original links.") + '</li>' +
+          '</ul>', true);
+
+        h += sec(t("③ 報價管理（Quotations）", "3. Quotations"), "quotations",
+          '<ul style="margin:0;padding-left:20px;line-height:1.75">' +
+          '<li><strong>' + t("建立報價：", "Create Quotation: ") + '</strong>' + t("選客戶、類型（跟Job報價／長期報價）、有效期、航線，並加入標準費率或自訂項目，系統即時計算預計總額。", "Select customer, type (Job / Long-term), Valid Until date, route, and add standard or custom charge lines with live HKD total preview.") + '</li>' +
+          '<li><strong>' + t("自動生成報價 PDF：", "Auto Quotation PDF: ") + '</strong>' + t("提交後飛書 DocuGenius 約 45 秒自動生成 PDF；網站會每 20 秒自動輪詢並於完成時顯示「查看原檔」。", "DocuGenius generates the PDF in ~45 seconds; the page polls automatically every 20 seconds and notifies you when View Original is ready.") + '</li>' +
+          '<li><strong>' + t("狀態與一鍵開案：", "Status & One-Click Case Creation: ") + '</strong>' + t("支援即時切換 草稿 → 已發送 → Awarded / Rejected，並可上載自訂 Word/PDF 原檔。跟Job報價轉為 Awarded 後按「一鍵開案」，系統自動派 Job No.、帶入全部收費並附加報價 PDF。", "Switch Draft → Sent → Awarded / Rejected inline, or upload custom Word/PDF files. For Awarded Job Quotations, click Create Case to auto-assign a Job No., copy all charges, and attach the quotation PDF.") + '</li>' +
+          '</ul>');
+
+        h += sec(t("④ 開新單（New Case）", "4. New Case"), "newcase",
+          '<ul style="margin:0;padding-left:20px;line-height:1.75">' +
+          '<li>' + t("選擇空運、海運或本地派送，欄位會自動切換；可從客戶名單選取或即場新增客戶。", "Choose Air, Sea, or Local Delivery (fields adapt automatically); pick an existing customer or add a new one on the spot.") + '</li>' +
+          '<li><strong>' + t("報價單選擇器規則：", "Quotation Selector Rules: ") + '</strong>' + t("必須先選客戶，下拉選單才會列出該客戶「狀態為 Awarded ＋ 跟Job報價 ＋ 有效期內 ＋ 尚未連結個案」的報價單（最新在最頂），選取後自動預填航線與收費。", "Select a customer first; the dropdown lists only valid, unlinked, Awarded Job Quotations for that customer (newest first) and prefills route & charges.") + '</li>' +
+          '</ul>');
+
+        h += sec(t("⑤ 客人落單認讀（Order Intake）", "5. Order Intake (AI)"), "intake",
+          '<ul style="margin:0;padding-left:20px;line-height:1.75">' +
+          '<li>' + t("上載客戶 WhatsApp / WeChat / 電郵落單截圖或 PDF，飛書 Kimi AI 會於約 1–2 分鐘內自動辨識各欄位。", "Upload customer order screenshots or PDFs from WhatsApp/WeChat/email; Feishu Kimi AI extracts all fields in ~1–2 minutes.") + '</li>' +
+          '<li>' + t("核對無誤後按「開案」，飛書自動化即自動建立個案（狀態固定「客人已下單」）並寫回連結。如需刪除已連結個案，須先在飛書將該認讀行翻回「待核對」。", "Review the extracted fields and click Open Case to auto-create and link the case (status: Customer Ordered). Before deleting a linked case in Feishu, flip its intake row back to Pending Review first.") + '</li>' +
+          '</ul>');
+
+        h += sec(t("⑥ 發票管理（Invoices）與 ⑦ 外判發票核對（Supplier Invoice Check）", "6. Invoices & 7. Supplier Invoice Check"), "invoices",
+          '<ul style="margin:0;padding-left:20px;line-height:1.75">' +
+          '<li><strong>' + t("發票自動登記：", "Auto Invoice Registration: ") + '</strong>' + t("個案生成客人發票 PDF 後，後端每分鐘自動於發票表登記記錄（不會重複）。", "Whenever a customer invoice PDF is generated on a case, the backend auto-registers it in the Invoices table within 1 minute (idempotent).") + '</li>' +
+          '<li><strong>' + t("付款狀態同步：", "Payment Sync: ") + '</strong>' + t("在發票頁切換付款狀態（未收／部分收／已收；未付／部分付／已付），會自動同步回個案的收款／付款狀態。", "Toggling payment status on Invoices automatically syncs the parent case's Receive / Pay status.") + '</li>' +
+          '<li><strong>' + t("外判發票核對：", "Supplier Invoice Check: ") + '</strong>' + t("輸入供應商發票上的 HAWB/HBL 號（空白時自動改用 MAWB/MBL）即可配對個案並檢查有否漏向客人開票。", "Enter the supplier invoice's HAWB/HBL No. (falls back to MAWB/MBL if blank) to match the case and verify whether the customer has been invoiced.") + '</li>' +
+          '</ul>');
+
+        h += sec(t("⑧ 文件（Documents）與 ⑨ 文件生成設定（Doc Generation Settings）", "8. Documents & 9. Doc Generation Settings"), "docs",
+          '<ul style="margin:0;padding-left:20px;line-height:1.75">' +
+          '<li>' + t("「文件」頁按個案分組顯示所有文件與 PDF 第一頁實景縮圖，點擊直接在新分頁開啟原檔。", "Documents groups all files by case with live first-page PDF thumbnails; click any item to open the original file.") + '</li>' +
+          '<li>' + t("「文件生成設定」列出飛書 8 個自動化觸發條件（空運出口生成提單 → HAWB & MAWB；海運出口生成提單 → HBL；開票 → 客人發票；報價 → 報價單；報價表新增 → 報價 PDF；對帳單表新增 → 對帳單 PDF）。", "Doc Generation Settings documents all 8 Feishu automations (Air Export Generating B/L → HAWB & MAWB; Sea Export → HBL; Invoiced → Customer Invoice; Needs Quotation → Quotation; new Quotation/Statement rows → auto PDF).") + '</li>' +
+          '</ul>');
+
+        h += sec(t("⑩ 收費項目（Charge Items）與 ⑪ 客戶管理（Customers）", "10. Charge Items & 11. Customers"), "charges",
+          '<ul style="margin:0;padding-left:20px;line-height:1.75">' +
+          '<li><strong>' + t("標準費率表（31 項）：", "Standard Rates (31 items): ") + '</strong>' + t("可按空運／海運進出口篩選並直接行內編輯單價、貨幣、單位及生效日期；側欄同時顯示現行參考匯率。", "Filter by Air/Sea Export/Import and edit price, currency, unit, and effective date inline; reference FX rates are always visible in the sidebar.") + '</li>' +
+          '<li><strong>' + t("客戶管理與 CSV 匯入匯出：", "Customers & CSV Import/Export: ") + '</strong>' + t("支援即時搜尋、新增、編輯客戶，並可匯出 CSV 備份、下載範本及批次匯入 CSV 客戶名單。", "Search, add, and edit customers inline, or use Export CSV, Download Template, and Import CSV for bulk updates.") + '</li>' +
+          '</ul>');
+
+        h += sec(t("⑫ 使用者管理（僅管理員）與每月對帳單系統（飛書 Base）", "12. User Management (Admin) & Monthly Statements (Feishu Base)"), "users",
+          '<ul style="margin:0;padding-left:20px;line-height:1.75">' +
+          '<li><strong>' + t("使用者管理（admin / IT）：", "User Management (admin / IT): ") + '</strong>' + t("可新增帳戶、停用離職帳戶及重設密碼；臨時密碼只顯示 1 分鐘並附複製按鈕，用戶首次登入須強制改密碼（至少 8 字元）。連續輸錯 5 次鎖定 15 分鐘。", "Create accounts, disable users, and reset passwords. Temporary passwords display for 1 minute only (with Copy button), and users must set a new 8+ char password on first login. 5 failed attempts lock the account for 15 minutes.") + '</li>' +
+          '<li><strong>' + t("每月自動對帳單（飛書 Base）：", "Monthly Statements (Feishu Base): ") + '</strong>' + t("系統每日 09:00（香港時間）自動檢查並生成上月對帳單（按客戶＋貨幣分組，收錄全部未收客人發票，含五格賬齡及 77 字元等寬明細），並由 DocuGenius 自動生成 PDF 草稿。發送給客戶前請先於飛書「對帳單」表核對金額。", "Runs daily at 09:00 HKT to generate last month's statements (grouped by customer & currency for all unpaid customer invoices, with 5 aging buckets and fixed-width detail table) plus DocuGenius PDF drafts. Always review amounts in Feishu Statements table before sending.") + '</li>' +
+          '</ul>');
+
+        h += '<div class="card" style="margin-top:12px">' +
+          '<h2 class="section-title" style="margin-top:0">' + t("常見問題排解（FAQ）", "Troubleshooting & FAQ") + '</h2>' +
+          '<div class="table-wrap"><table class="data"><thead><tr><th style="width:34%">' + t("常見情況", "Question / Issue") + '</th><th>' + t("處理方法", "Solution") + '</th></tr></thead><tbody>' +
+          '<tr><td>' + t("新增／刪除收費後總額未即時變", "Case total didn't update immediately after adding/deleting a charge") + '</td><td>' + t("單行會即時反映，但飛書 Lookup 總額公式約需 30 秒計算；系統會於 35 秒後自動再刷新一次。", "Row amounts update immediately; Feishu Lookup totals take ~30 seconds. The page automatically refreshes again after 35 seconds.") + '</td></tr>' +
+          '<tr><td>' + t("開新單找不到某張報價單", "Quotation not showing in New Case selector") + '</td><td>' + t("請確認：① 已先選客戶；② 報價狀態已改為 Awarded；③ 屬於「跟Job報價」；④ 有效期未過且尚未連結個案。", "Check 4 rules: (1) Customer selected first, (2) Status is Awarded, (3) Type is Job Quotation, (4) Not expired and not already linked to a case.") + '</td></tr>' +
+          '<tr><td>' + t("更新後仍見到舊畫面", "Still seeing old UI after an update") + '</td><td>' + t("請按 Cmd + Shift + R（Mac）或 Ctrl + Shift + R（Windows）強制硬刷新。", "Press Cmd + Shift + R (Mac) or Ctrl + Shift + R (Windows) to hard-refresh.") + '</td></tr>' +
+          '<tr><td>' + t("忘記密碼或帳戶被鎖", "Forgot password or account locked") + '</td><td>' + t("輸錯 5 次會鎖定 15 分鐘自動解鎖；忘記密碼請聯絡管理員（admin / IT）於「使用者管理」重設。", "5 failed logins lock for 15 minutes automatically; for forgotten passwords ask an admin (admin / IT) to reset it in User Management.") + '</td></tr>' +
+          '</tbody></table></div></div>';
+
+        return h;
+      }
+
       function viewUsers() {
         if (!AUTH.user || AUTH.user.role !== "管理員") return "<div class='card'><p>" + esc(tt("只有管理員可以管理使用者帳戶。", "Only administrators can manage user accounts.")) + "</p></div>";
         var h = "<div class='page-head'><h1>" + esc(tt("使用者管理", "User Management")) + "</h1></div>";
