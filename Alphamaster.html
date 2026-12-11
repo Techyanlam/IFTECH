@@ -6,9 +6,11 @@
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
     <title>ALPHA MASTER Logistics System</title>
+    <link rel="preconnect" href="https://alpha-master-api.yan-lam.workers.dev" crossorigin />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet" /></noscript>
     <style>
       :root {
         --bg: #edf4fb;
@@ -1201,13 +1203,14 @@
       var CANON = { "All": "全部", "Air": "空運", "Sea": "海運", "Local Delivery": "本地派送", "Logistics Service": "物流服務", "Export": "出口", "Import": "進口", "Ordered to Supplier": "向供應商落單", "Needs Quotation": "報價", "Customer Ordered": "客人已下單", "Generating B/L": "生成提單", "Job Quotation": "跟Job報價", "Long-term Quotation": "長期報價", "Draft": "草稿", "Sent": "已發送", "Completed": "已完成", "Invoiced": "開票", "Paid": "已收款", "Closed": "結案", "In Progress": "處理中", "Manual": "手動", "Customer Charges": "向客收費", "Supplier Costs": "供應商成本", "AirExport": "空運出口", "SeaExport": "海運出口", "AirImport": "空運進口", "SeaImport": "海運進口" };
       function canon(v) { return CANON[v] || v; }
       var ZH_EN_SORTED = ZH_EN.slice().sort(function (a, b) { return b[0].length - a[0].length; });
+      var ZH_EN_MAP = Object.create(null);
+      var ZH_EN_RE = new RegExp(ZH_EN_SORTED.map(function (p) {
+        ZH_EN_MAP[p[0]] = p[1];
+        return p[0].replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      }).join("|"), "g");
       function trText(s) {
         if (state.lang !== "en" || s == null) return s;
-        var out = String(s);
-        for (var i = 0; i < ZH_EN_SORTED.length; i++) {
-          if (out.indexOf(ZH_EN_SORTED[i][0]) !== -1) out = out.split(ZH_EN_SORTED[i][0]).join(ZH_EN_SORTED[i][1]);
-        }
-        return out;
+        return String(s).replace(ZH_EN_RE, function (m) { return ZH_EN_MAP[m]; });
       }
       var NAV_LABELS = { dashboard: ["總覽", "Dashboard"], cases: ["個案一覽", "Cases"], newcase: ["開新單", "New Case"], intake: ["落單認讀", "Order Intake"], invoices: ["發票", "Invoices"], quotations: ["報價", "Quotations"], suppliercheck: ["外判發票核對", "Supplier Invoice Check"], docs: ["文件", "Documents"], docsettings: ["文件生成設定", "Doc Generation Settings"], charges: ["收費項目", "Charge Items"], users: ["使用者管理", "User Management"] };
       function noticeInfo() {
@@ -1492,8 +1495,8 @@
         var t = {};
         CASES.forEach(function (c) {
           var rev = c.revTotal, cost = c.costTotal;
-          if (rev == null) rev = CHARGES.filter(function (ch) { return ch.case === c.ref && ch.cat === "向客收費"; }).reduce(function (s, ch) { return s + (Number(ch.amount) || 0); }, 0);
-          if (cost == null) cost = CHARGES.filter(function (ch) { return ch.case === c.ref && ch.cat === "供應商成本"; }).reduce(function (s, ch) { return s + (Number(ch.amount) || 0); }, 0);
+          if (rev == null) rev = CHARGES.filter(function (ch) { return ch.case === c.ref && ch.cat === "向客收費"; }).reduce(function (s, ch) { return s + chargeAmount(ch); }, 0);
+          if (cost == null) cost = CHARGES.filter(function (ch) { return ch.case === c.ref && ch.cat === "供應商成本"; }).reduce(function (s, ch) { return s + chargeAmount(ch); }, 0);
           t[c.ref] = { rev: rev, cost: cost };
         });
         TOTALS = t;
@@ -1588,7 +1591,22 @@
         state.dataMode = "snapshot";
         render();
       }
-      function connectLive(healthBody) {
+      function saveBootCache(bodies) {
+        try { sessionStorage.setItem("aml_boot_cache", JSON.stringify({ ts: Date.now(), bodies: bodies })); } catch (e) {}
+      }
+      function loadBootCache() {
+        try {
+          var raw = sessionStorage.getItem("aml_boot_cache");
+          if (!raw) return null;
+          var obj = JSON.parse(raw);
+          if (!obj || !obj.bodies || Date.now() - (obj.ts || 0) > 600000) return null;
+          return obj.bodies;
+        } catch (e) { return null; }
+      }
+      function clearBootCache() {
+        try { sessionStorage.removeItem("aml_boot_cache"); } catch (e) {}
+      }
+      function connectLive(healthBody, prefetchedBootP) {
         state.dataMode = "loading";
         applyStaticLang();
         var healthP = healthBody ? Promise.resolve({ body: healthBody }) : apiFetch("/api/health");
@@ -1596,8 +1614,9 @@
           if (!r.body || r.body.ok !== true) throw new Error("health check failed");
           state.workerVersion = r.body.version || "";
           if (!r.body.configured) { enterSnapshot(); return false; }
-          return fetchAllLive(false).then(function (bodies) {
+          return (prefetchedBootP || fetchAllLive(false)).then(function (bodies) {
             applyLiveData(bodies);
+            saveBootCache(bodies);
             state.dataMode = "live";
             state.connectErr = "";
             render();
@@ -1625,6 +1644,7 @@
         fetchAllLive(!!force).then(function (bodies) {
           BG_REFRESH_BUSY = false;
           applyLiveData(bodies);
+          saveBootCache(bodies);
           var editing = !!(state.editCaseRef || state.editChargeId || state.editCustId || state.editRateId);
           if (!editing && liveDataSignature() !== before) render();
         }).catch(function () { BG_REFRESH_BUSY = false; });
@@ -1651,7 +1671,7 @@
       function refreshLive(after) {
         if (state.dataMode !== "live") { connectLive(); return; }
         state.refreshing = true; render();
-        fetchAllLive(true).then(function (bodies) { state.refreshing = false; applyLiveData(bodies); render(); if (after) after(); }).catch(function (e) { state.refreshing = false; state.connectErr = (e && e.message) || "unknown"; enterSnapshot(); });
+        fetchAllLive(true).then(function (bodies) { state.refreshing = false; applyLiveData(bodies); saveBootCache(bodies); render(); if (after) after(); }).catch(function (e) { state.refreshing = false; state.connectErr = (e && e.message) || "unknown"; enterSnapshot(); });
       }
 
       /* ---------- 報價 PDF 自動等候 ---------- */
@@ -1767,6 +1787,7 @@
       var pdfJsPromise = null;
       var thumbCache = {};
       var thumbFailed = {};
+      var thumbPending = {};
       function ensurePdfJs() {
         if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
         if (pdfJsPromise) return pdfJsPromise;
@@ -1790,22 +1811,32 @@
       function renderPdfThumb(url, els) {
         if (thumbCache[url]) { els.forEach(function (el) { applyRealThumb(el, thumbCache[url]); }); return; }
         if (thumbFailed[url]) return;
-        ensurePdfJs().then(function (pdfjsLib) {
-          return fetch(url).then(function (r) { if (!r.ok) throw new Error("fetch " + r.status); return r.arrayBuffer(); })
-            .then(function (buf) { return pdfjsLib.getDocument({ data: buf }).promise; })
-            .then(function (pdf) { return pdf.getPage(1); })
-            .then(function (page) {
-              var base = page.getViewport({ scale: 1 });
-              var vp = page.getViewport({ scale: 220 / base.width });
-              var canvas = document.createElement("canvas");
-              canvas.width = Math.ceil(vp.width);
-              canvas.height = Math.ceil(vp.height);
-              return page.render({ canvasContext: canvas.getContext("2d"), viewport: vp }).promise.then(function () { return canvas.toDataURL("image/jpeg", 0.82); });
-            });
-        }).then(function (dataUrl) {
-          thumbCache[url] = dataUrl;
+        if (!thumbPending[url]) {
+          thumbPending[url] = ensurePdfJs().then(function (pdfjsLib) {
+            return fetch(url).then(function (r) { if (!r.ok) throw new Error("fetch " + r.status); return r.arrayBuffer(); })
+              .then(function (buf) { return pdfjsLib.getDocument({ data: buf }).promise; })
+              .then(function (pdf) { return pdf.getPage(1); })
+              .then(function (page) {
+                var base = page.getViewport({ scale: 1 });
+                var vp = page.getViewport({ scale: 220 / base.width });
+                var canvas = document.createElement("canvas");
+                canvas.width = Math.ceil(vp.width);
+                canvas.height = Math.ceil(vp.height);
+                return page.render({ canvasContext: canvas.getContext("2d"), viewport: vp }).promise.then(function () { return canvas.toDataURL("image/jpeg", 0.82); });
+              });
+          }).then(function (dataUrl) {
+            thumbCache[url] = dataUrl;
+            delete thumbPending[url];
+            return dataUrl;
+          }).catch(function (e) {
+            thumbFailed[url] = true;
+            delete thumbPending[url];
+            throw e;
+          });
+        }
+        thumbPending[url].then(function (dataUrl) {
           els.forEach(function (el) { applyRealThumb(el, dataUrl); });
-        }).catch(function () { thumbFailed[url] = true; });
+        }).catch(function () {});
       }
       function hydrateRealThumbs() {
         var spans = document.querySelectorAll("[data-real-thumb]");
@@ -3342,6 +3373,7 @@
                 state.chargeNotice = { ref: c.ref, msg: "已按範本加入 " + okCount + " 項收費並寫入飛書；個案總額由飛書公式計算，約半分鐘後自動更新。" };
               }
               refreshLive();
+              scheduleTotalsRefresh();
             });
           });
         }
@@ -3405,50 +3437,30 @@
             supInput.addEventListener("input", function () { state.supplierQuery = supInput.value; });
           }
         }
-        var search = document.getElementById("case-search");
-        if (search) {
-          search.addEventListener("input", function () {
-            state.caseQuery = search.value;
-            var pos = search.selectionStart;
-            render();
-            var s2 = document.getElementById("case-search");
-            if (s2) { s2.focus(); s2.setSelectionRange(pos, pos); }
+        var bindDebouncedSearch = function (id, stateKey) {
+          var el = document.getElementById(id);
+          if (!el) return;
+          var timer = null;
+          el.addEventListener("input", function () {
+            state[stateKey] = el.value;
+            var pos = el.selectionStart;
+            if (timer) clearTimeout(timer);
+            timer = setTimeout(function () {
+              timer = null;
+              render();
+              var next = document.getElementById(id);
+              if (next) { next.focus(); try { next.setSelectionRange(pos, pos); } catch (e) {} }
+            }, 120);
           });
-        }
+        };
+        bindDebouncedSearch("case-search", "caseQuery");
         var portSel2 = document.getElementById("case-port");
         if (portSel2) {
           portSel2.addEventListener("change", function () { state.casePort = portSel2.value; render(); });
         }
-        var isearch = document.getElementById("invoice-search");
-        if (isearch) {
-          isearch.addEventListener("input", function () {
-            state.invQuery = isearch.value;
-            var pos = isearch.selectionStart;
-            render();
-            var s4 = document.getElementById("invoice-search");
-            if (s4) { s4.focus(); s4.setSelectionRange(pos, pos); }
-          });
-        }
-        var qsearch = document.getElementById("quote-search");
-        if (qsearch) {
-          qsearch.addEventListener("input", function () {
-            state.quoteQuery = qsearch.value;
-            var pos = qsearch.selectionStart;
-            render();
-            var s3 = document.getElementById("quote-search");
-            if (s3) { s3.focus(); s3.setSelectionRange(pos, pos); }
-          });
-        }
-        var csearch = document.getElementById("cust-search");
-        if (csearch) {
-          csearch.addEventListener("input", function () {
-            state.custQuery = csearch.value;
-            var pos = csearch.selectionStart;
-            render();
-            var s5 = document.getElementById("cust-search");
-            if (s5) { s5.focus(); s5.setSelectionRange(pos, pos); }
-          });
-        }
+        bindDebouncedSearch("invoice-search", "invQuery");
+        bindDebouncedSearch("quote-search", "quoteQuery");
+        bindDebouncedSearch("cust-search", "custQuery");
         var custAdd = document.getElementById("cust-add");
         if (custAdd) {
           custAdd.addEventListener("click", function () {
@@ -4266,6 +4278,7 @@
             tries++;
             fetchAllLive(true).then(function (bodies) {
               applyLiveData(bodies);
+          saveBootCache(bodies);
               var nb = null;
               INTAKES.forEach(function (x) { if (x.recordId === booking.recordId) nb = x; });
               var linked = nb && nb.caseRef ? nb.caseRef : "";
@@ -4300,12 +4313,12 @@
         var t = ev.target.closest("[data-nav],[data-nav-go],[data-open-case],[data-seg],[data-newtype],[data-open-intake],[data-ai-demo],[data-ai-reset],[data-ai-open],[data-reset-triggers],[data-preview-doc],[data-preview-invoice],[data-close-preview],[data-check-bill],[data-clear-supplier],[data-notice-refresh],[data-del-charge],[data-gen-invoice],[data-action]");
         if (!t) return;
         if (t.hasAttribute("data-action") && t.getAttribute("data-action") === "toggle-charge-card") { state.chargeCardOpen = !state.chargeCardOpen; render(); }
-        if (t.hasAttribute("data-action") && t.getAttribute("data-action") === "toggle-pay") { togglePay(t.getAttribute("data-invoice-id"), t.getAttribute("data-next-pay")); }
-        if (t.hasAttribute("data-action") && t.getAttribute("data-action") === "qf-add-line") { var qfl = document.getElementById("qf-lines"); if (qfl) { var d1 = document.createElement("div"); d1.innerHTML = qfLineHtml({}); qfl.appendChild(d1.firstChild); } }
-        if (t.hasAttribute("data-action") && t.getAttribute("data-action") === "qf-del-line") { var ln = t.closest(".qf-line"); if (ln) { ln.remove(); updQfTotal(); } }
-        if (t.hasAttribute("data-action") && t.getAttribute("data-action") === "qf-add-rate") { var rsel = document.getElementById("qf-rate-sel"); var qfl2 = document.getElementById("qf-lines"); if (rsel && qfl2 && RATES[Number(rsel.value)]) { var rr = RATES[Number(rsel.value)]; var d2 = document.createElement("div"); d2.innerHTML = qfLineHtml({ name: rr.name, curr: rr.curr, price: rr.price, unit: rr.unit, qty: 1 }); qfl2.appendChild(d2.firstChild); updQfTotal(); } }
-        if (t.hasAttribute("data-action") && t.getAttribute("data-action") === "quote-upload-btn") { var qin = document.querySelector('.quote-file-input[data-qid="' + t.getAttribute("data-qid") + '"]'); if (qin) qin.click(); }
-        if (t.hasAttribute("data-action") && t.getAttribute("data-action") === "quote-create-case") { createCaseFromQuotation(t.getAttribute("data-qid")); }
+        else if (t.hasAttribute("data-action") && t.getAttribute("data-action") === "toggle-pay") { togglePay(t.getAttribute("data-invoice-id"), t.getAttribute("data-next-pay")); }
+        else if (t.hasAttribute("data-action") && t.getAttribute("data-action") === "qf-add-line") { var qfl = document.getElementById("qf-lines"); if (qfl) { var d1 = document.createElement("div"); d1.innerHTML = qfLineHtml({}); qfl.appendChild(d1.firstChild); } }
+        else if (t.hasAttribute("data-action") && t.getAttribute("data-action") === "qf-del-line") { var ln = t.closest(".qf-line"); if (ln) { ln.remove(); updQfTotal(); } }
+        else if (t.hasAttribute("data-action") && t.getAttribute("data-action") === "qf-add-rate") { var rsel = document.getElementById("qf-rate-sel"); var qfl2 = document.getElementById("qf-lines"); if (rsel && qfl2 && RATES[Number(rsel.value)]) { var rr = RATES[Number(rsel.value)]; var d2 = document.createElement("div"); d2.innerHTML = qfLineHtml({ name: rr.name, curr: rr.curr, price: rr.price, unit: rr.unit, qty: 1 }); qfl2.appendChild(d2.firstChild); updQfTotal(); } }
+        else if (t.hasAttribute("data-action") && t.getAttribute("data-action") === "quote-upload-btn") { var qin = document.querySelector('.quote-file-input[data-qid="' + t.getAttribute("data-qid") + '"]'); if (qin) qin.click(); }
+        else if (t.hasAttribute("data-action") && t.getAttribute("data-action") === "quote-create-case") { createCaseFromQuotation(t.getAttribute("data-qid")); }
         else if (t.hasAttribute("data-notice-refresh")) { refreshLive(); }
         else if (t.hasAttribute("data-gen-invoice")) {
           if (state.invoiceBusy) return;
@@ -4505,7 +4518,7 @@
           if (AUTH.user) localStorage.setItem("aml_user", JSON.stringify(AUTH.user)); else localStorage.removeItem("aml_user");
         } catch (e) {}
       }
-      function clearAuth() { AUTH.token = ""; AUTH.user = null; saveAuth(); }
+      function clearAuth() { AUTH.token = ""; AUTH.user = null; saveAuth(); clearBootCache(); }
       function tt(zh, en) { return state.lang === "en" ? en : zh; }
       function authErrorText(code) {
         if (code === "invalid_credentials") return tt("用戶名或密碼錯誤", "Incorrect username or password");
@@ -4708,6 +4721,11 @@
       }
 
       function bootApp() {
+        /* 若已有有效登入 token 及 10 分鐘內本機快取，先即時顯示畫面（<50ms），同時並行拉最新數據 */
+        if (AUTH.token) {
+          var cached = loadBootCache();
+          if (cached) { applyLiveData(cached); state.dataMode = "live"; }
+        }
         render();
         updateUserChip();
         var lb = document.getElementById("login-btn"); if (lb) lb.addEventListener("click", doLogin);
@@ -4715,9 +4733,10 @@
         var lo = document.getElementById("user-logout"); if (lo) lo.addEventListener("click", doLogout);
         ["login-user", "login-pass"].forEach(function (id) { var n = document.getElementById(id); if (n) n.addEventListener("keydown", function (ev) { if (ev.key === "Enter") doLogin(); }); });
         ["chg-cur", "chg-new", "chg-confirm"].forEach(function (id) { var n = document.getElementById(id); if (n) n.addEventListener("keydown", function (ev) { if (ev.key === "Enter") doChangePassword(); }); });
-        /* health 同 /auth/me 並行，唔好逐個等；connectLive 重用 health 結果，唔再重覆檢查 */
+        /* health、/auth/me 同 /bootstrap 三個一齊並行，省走一整個 round-trip */
         var healthP = apiFetch("/api/health");
         var meP = AUTH.token ? apiFetch("/api/auth/me") : Promise.resolve(null);
+        var bootP = AUTH.token ? fetchAllLive(false).catch(function (e) { return { __err: e }; }) : null;
         Promise.all([healthP, meP]).then(function (rs) {
           var r = rs[0], me = rs[1];
           var enforced = !!(r.body && r.body.authEnforced);
@@ -4728,8 +4747,9 @@
           if (me && me.status === 200 && me.body && me.body.ok) {
             AUTH.user = me.body.user; saveAuth(); updateUserChip();
             if (AUTH.user.mustChange) { showAuthOverlay("chg"); return; }
-            connectLive(r.body);
-          } else { clearAuth(); updateUserChip(); showAuthOverlay("login"); }
+            var resolvedBootP = bootP ? bootP.then(function (b) { if (b && b.__err) throw b.__err; return b; }) : null;
+            connectLive(r.body, resolvedBootP);
+          } else { clearAuth(); restoreSnapshot(); render(); updateUserChip(); showAuthOverlay("login"); }
         }).catch(function () { connectLive(); });
       }
 
