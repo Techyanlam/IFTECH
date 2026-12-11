@@ -5240,8 +5240,8 @@
             '<span>' + title + jump + '</span><span class="small muted">' + t("展開 / 收起", "Expand / Collapse") + "</span></summary>" +
             '<div style="margin-top:12px;border-top:1px solid var(--line);padding-top:12px">' + bodyHtml + "</div></details>";
         };
-        var h = '<div class="page-head"><div><h1>' + t("使用手冊（v2.0）", "User Guide (v2.0)") + '</h1>' +
-          '<div class="sub">' + t("ALPHA MASTER LOGISTICS 物流管理系統 — 全部 12 大功能模組、自動化文件及對帳單操作指南（2026-12-12）", "ALPHA MASTER LOGISTICS Management System — Complete guide for all 12 modules, automated documents & monthly statements (2026-12-12)") + '</div></div>' +
+        var h = '<div class="page-head"><div><h1>' + t("使用手冊（v2.1）", "User Guide (v2.1)") + '</h1>' +
+          '<div class="sub">' + t("ALPHA MASTER LOGISTICS 物流管理系統 — 全部 14 大功能模組、毛利報表、複製舊單、發票鎖定、一鍵電郵及對帳單操作指南（2026-12-12）", "ALPHA MASTER LOGISTICS Management System — Complete guide for all 14 modules, profit reports, clone case, invoice lock, one-click email & statements (2026-12-12)") + '</div></div>' +
           '<button type="button" class="btn ghost" onclick="window.print()">' + t("列印 / 另存 PDF", "Print / Save PDF") + "</button></div>";
 
         h += '<div class="card" style="margin-bottom:14px">' +
@@ -5262,6 +5262,7 @@
           '<ul style="margin:0;padding-left:20px;line-height:1.75">' +
           '<li>' + t("顯示 6 項實時指標：個案總數、已開票總額（客人發票）、供應商成本總額、利潤總額、漏開票宗數、待核對落單份數。", "Shows 6 live KPIs: Total Cases, Customer Invoiced Total, Supplier Cost Total, Total Profit, Missing-Invoice Alerts, and Pending Order Intakes.") + '</li>' +
           '<li>' + t("若有「漏開票警告」，點擊個案編號可直接跳入補開票；點擊「最近個案」可快速開啟最新 6 宗訂單。", "Click any case under Missing-Invoice Alerts to open it directly, or view the 6 most recent cases below.") + '</li>' +
+          '<li><strong>' + t("月度業績與毛利報表（Excel 匯出）：", "Monthly Revenue & Profit Report (Excel CSV): ") + '</strong>' + t("可按月份、客戶及空運／海運篩選統計營業額、成本、毛利及毛利率，按「匯出報表 CSV (Excel)」即可直接用 Excel 開啟對數（中文不亂碼）。", "Filter by month, customer, and type to see Revenue, Cost, Profit, and Margin %, and click Export Report CSV (Excel) for monthly reconciliation.") + '</li>' +
           '</ul>', true);
 
         h += sec(t("② 個案一覽（Cases）與個案詳情", "2. Cases & Case Detail"), "cases",
@@ -5270,6 +5271,8 @@
           '<li><strong>' + t("轉換狀態與自動出文件：", "Status & Auto Documents: ") + '</strong>' + t("狀態順序為 報價 → 客人已下單 → 向供應商落單 → 生成提單 → 已完成 → 開票 → 已收款 → 結案。轉至「報價」、「生成提單」或「開票」會自動觸發飛書 DocuGenius 生成對應 PDF。", "Status flow: Needs Quotation → Customer Ordered → Ordered to Supplier → Generating B/L → Completed → Invoiced → Paid → Closed. Switching to Needs Quotation, Generating B/L, or Invoiced automatically triggers DocuGenius PDF generation.") + '</li>' +
           '<li><strong>' + t("編輯船期／貨物資料：", "Edit Shipment Info: ") + '</strong>' + t("按「編輯資料」行內修改 Shipper、Consignee、航線、航班、ETD/ETA、件數、重量、MAWB/HAWB/HBL 等。文字欄清空會清走舊值；數字與日期留空則保留舊值。", "Click Edit to update Shipper, Consignee, route, flight/vessel, ETD/ETA, PCS, weights, MAWB/HAWB/HBL inline. Clearing a text field blanks it; leaving numbers/dates empty keeps the existing value.") + '</li>' +
           '<li><strong>' + t("收費明細（新增／範本／編輯／刪除）：", "Charges (Add / Template / Edit / Delete): ") + '</strong>' + t("展開「新增收費」可單行加入或按標準費率範本批次加入；每行可填自訂匯率覆蓋預設匯率。按「編輯」可修改單行；按「刪除」需按兩次確認（「刪除」→「確認刪除？」），結果提示會顯示在收費表上方。單行即時更新，個案總額約 30 秒後自動更新。", "Expand Add Charge to add a single line or batch-add from standard rate templates; custom per-row FX rate overrides the default rate. Click Edit to modify inline; Delete requires two clicks (Delete → Confirm Delete?) with status shown above the table. Row amounts update immediately; case totals auto-refresh after ~30 seconds.") + '</li>' +
+          '<li><strong>' + t("一鍵複製舊單開新單（Clone Case）：", "One-Click Clone Case: ") + '</strong>' + t("在任何個案詳情右上角按「複製此個案」，系統自動帶齊客戶、航線、船期及全部收費項目跳去「開新單」，只需修改 ETD、件數及重量即可開新單。", "Click Clone Case at the top-right of any case detail to copy customer, route, shipment details, and all charges into New Case — just update ETD, PCS, and weight.") + '</li>' +
+          '<li><strong>' + t("發票鎖定保護（防錯帳）：", "Invoice Lock Protection: ") + '</strong>' + t("個案轉為「開票」、「已收款」或「結案」後，收費明細會自動鎖定，一般同事不可新增、修改或刪除；管理員（admin / IT）可按「管理員解鎖收費」暫時解鎖調整，所有動作均會寫入操作紀錄。", "Once a case is Invoiced, Paid, or Closed, charges lock automatically for standard users to prevent billing errors. Administrators (admin / IT) can click Admin Unlock when adjustments are required; all actions are logged.") + '</li>' +
           '<li><strong>' + t("手動生成發票與附件：", "Manual Invoice & Attachments: ") + '</strong>' + t("有向客收費後可按「生成發票（今日日期）」；頁面底部「個案附件」可直接按「查看原檔」打開 PDF。", "Once customer charges exist, you can click Generate Invoice (Today). All attached PDFs appear under Case Attachments with View Original links.") + '</li>' +
           '</ul>', true);
 
@@ -5278,6 +5281,7 @@
           '<li><strong>' + t("建立報價：", "Create Quotation: ") + '</strong>' + t("選客戶、類型（跟Job報價／長期報價）、有效期、航線，並加入標準費率或自訂項目，系統即時計算預計總額。", "Select customer, type (Job / Long-term), Valid Until date, route, and add standard or custom charge lines with live HKD total preview.") + '</li>' +
           '<li><strong>' + t("自動生成報價 PDF：", "Auto Quotation PDF: ") + '</strong>' + t("提交後飛書 DocuGenius 約 45 秒自動生成 PDF；網站會每 20 秒自動輪詢並於完成時顯示「查看原檔」。", "DocuGenius generates the PDF in ~45 seconds; the page polls automatically every 20 seconds and notifies you when View Original is ready.") + '</li>' +
           '<li><strong>' + t("狀態與一鍵開案：", "Status & One-Click Case Creation: ") + '</strong>' + t("支援即時切換 草稿 → 已發送 → Awarded / Rejected，並可上載自訂 Word/PDF 原檔。跟Job報價轉為 Awarded 後按「一鍵開案」，系統自動派 Job No.、帶入全部收費並附加報價 PDF。", "Switch Draft → Sent → Awarded / Rejected inline, or upload custom Word/PDF files. For Awarded Job Quotations, click Create Case to auto-assign a Job No., copy all charges, and attach the quotation PDF.") + '</li>' +
+          '<li><strong>' + t("一鍵電郵發送報價單：", "One-Click Email Quotation: ") + '</strong>' + t("在報價列表右側按「電郵」，自動帶入客戶電郵、英文標準信件及報價 PDF 連結，支援「用本機電郵軟件開啟」或「系統直接寄出」。", "Click Email on any quotation row to prefill the customer email, standard English message, and PDF link — send via your local Mail app or directly from the server.") + '</li>' +
           '</ul>');
 
         h += sec(t("④ 開新單（New Case）", "4. New Case"), "newcase",
@@ -5297,6 +5301,13 @@
           '<li><strong>' + t("發票自動登記：", "Auto Invoice Registration: ") + '</strong>' + t("個案生成客人發票 PDF 後，後端每分鐘自動於發票表登記記錄（不會重複）。", "Whenever a customer invoice PDF is generated on a case, the backend auto-registers it in the Invoices table within 1 minute (idempotent).") + '</li>' +
           '<li><strong>' + t("付款狀態同步：", "Payment Sync: ") + '</strong>' + t("在發票頁切換付款狀態（未收／部分收／已收；未付／部分付／已付），會自動同步回個案的收款／付款狀態。", "Toggling payment status on Invoices automatically syncs the parent case's Receive / Pay status.") + '</li>' +
           '<li><strong>' + t("外判發票核對：", "Supplier Invoice Check: ") + '</strong>' + t("輸入供應商發票上的 HAWB/HBL 號（空白時自動改用 MAWB/MBL）即可配對個案並檢查有否漏向客人開票。", "Enter the supplier invoice's HAWB/HBL No. (falls back to MAWB/MBL if blank) to match the case and verify whether the customer has been invoiced.") + '</li>' +
+          '<li><strong>' + t("一鍵電郵發送客人發票：", "One-Click Email Invoice: ") + '</strong>' + t("在客人發票行按「電郵發送」，自動帶入客戶電郵、HSBC 戶口及 FPS 收款資料與發票 PDF 連結。", "Click Email on any customer invoice to prefill customer email, HSBC/FPS payment instructions, and invoice PDF link.") + '</li>' +
+          '</ul>');
+
+        h += sec(t("⑦B 對帳單分頁（Statements — AR 月結單）", "7B. Monthly Statements (AR)"), "statements",
+          '<ul style="margin:0;padding-left:20px;line-height:1.75">' +
+          '<li><strong>' + t("站內檢視與五格賬齡：", "View Statements & 5 Aging Buckets: ") + '</strong>' + t("可按月份、狀態（草稿／已發送／已結清）及客戶搜尋對帳單，一眼睇齊當月、上月、2月前、3月前及3月+賬齡，並直接按「查看原檔」下載 PDF。", "Filter statements by month, status, or customer, inspect all 5 aging buckets, and open the generated PDF directly.") + '</li>' +
+          '<li><strong>' + t("一鍵生成與電郵發送：", "One-Click Generate & Email: ") + '</strong>' + t("頁面頂部可揀選指定月份按「一鍵生成對帳單」（同月同客已存在會自動跳過），並可按「電郵」一鍵寄給客戶（自動附 HSBC/FPS 付款資料）。", "Pick any month at the top to generate statements on demand (idempotent), and click Email to send directly to the customer with payment details.") + '</li>' +
           '</ul>');
 
         h += sec(t("⑧ 文件（Documents）與 ⑨ 文件生成設定（Doc Generation Settings）", "8. Documents & 9. Doc Generation Settings"), "docs",
@@ -5309,11 +5320,12 @@
           '<ul style="margin:0;padding-left:20px;line-height:1.75">' +
           '<li><strong>' + t("標準費率表（31 項）：", "Standard Rates (31 items): ") + '</strong>' + t("可按空運／海運進出口篩選並直接行內編輯單價、貨幣、單位及生效日期；側欄同時顯示現行參考匯率。", "Filter by Air/Sea Export/Import and edit price, currency, unit, and effective date inline; reference FX rates are always visible in the sidebar.") + '</li>' +
           '<li><strong>' + t("客戶管理與 CSV 匯入匯出：", "Customers & CSV Import/Export: ") + '</strong>' + t("支援即時搜尋、新增、編輯客戶，並可匯出 CSV 備份、下載範本及批次匯入 CSV 客戶名單。", "Search, add, and edit customers inline, or use Export CSV, Download Template, and Import CSV for bulk updates.") + '</li>' +
+          '<li><strong>' + t("供應商主檔與應付帳款（Suppliers & AP）：", "Suppliers Master & Accounts Payable (AP): ") + '</strong>' + t("在「供應商與應付」頁集中管理航空／船公司／報關及拖車供應商，並自動彙整所有供應商發票的應付總額、未付與已付金額，支援一鍵匯出「應付對帳表 CSV (Excel)」。", "Use Suppliers & AP to manage airlines/shipping lines/trucking/customs suppliers, track Total / Unpaid / Paid AP, and export the AP Ledger CSV for Excel.") + '</li>' +
           '</ul>');
 
         h += sec(t("⑫ 使用者管理（僅管理員）與每月對帳單系統（飛書 Base）", "12. User Management (Admin) & Monthly Statements (Feishu Base)"), "users",
           '<ul style="margin:0;padding-left:20px;line-height:1.75">' +
-          '<li><strong>' + t("使用者管理（admin / IT）：", "User Management (admin / IT): ") + '</strong>' + t("可新增帳戶、停用離職帳戶及重設密碼；臨時密碼只顯示 1 分鐘並附複製按鈕，用戶首次登入須強制改密碼（至少 8 字元）。連續輸錯 5 次鎖定 15 分鐘。", "Create accounts, disable users, and reset passwords. Temporary passwords display for 1 minute only (with Copy button), and users must set a new 8+ char password on first login. 5 failed attempts lock the account for 15 minutes.") + '</li>' +
+          '<li><strong>' + t("使用者管理與操作紀錄（Audit Log，僅管理員）：", "User Management & Audit Log (Admin only): ") + '</strong>' + t("可新增帳戶、停用離職帳戶及重設密碼（臨時密碼只顯示 1 分鐘）；頁面下方自動記錄關鍵操作（解鎖收費、刪收費、寄電郵、加供應商等）的時間與操作人，並可匯出 CSV。", "Create/disable users and reset passwords (1-min temp password). Below the user list, the System Audit Log tracks who performed key actions (unlocks, charge deletions, emails, new suppliers) with CSV export.") + '</li>' +
           '<li><strong>' + t("每月自動對帳單（飛書 Base）：", "Monthly Statements (Feishu Base): ") + '</strong>' + t("系統每日 09:00（香港時間）自動檢查並生成上月對帳單（按客戶＋貨幣分組，收錄全部未收客人發票，含五格賬齡及 77 字元等寬明細），並由 DocuGenius 自動生成 PDF 草稿。發送給客戶前請先於飛書「對帳單」表核對金額。", "Runs daily at 09:00 HKT to generate last month's statements (grouped by customer & currency for all unpaid customer invoices, with 5 aging buckets and fixed-width detail table) plus DocuGenius PDF drafts. Always review amounts in Feishu Statements table before sending.") + '</li>' +
           '</ul>');
 
