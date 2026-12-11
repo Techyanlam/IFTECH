@@ -522,6 +522,10 @@
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6"/></svg>
           <span data-nav-label>Invoices</span>
         </button>
+        <button class="nav-btn" data-nav="statements" type="button">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/></svg>
+          <span data-nav-label>Statements</span>
+        </button>
         
         <button class="nav-btn" data-nav="suppliercheck" type="button">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/><path d="M8.5 11l2 2 3.5-3.5"/></svg>
@@ -670,7 +674,7 @@
     <script>
       "use strict";
       var content = document.getElementById("content");
-      var state = { view: "dashboard", lang: "en", caseType: "全部", caseDir: "全部", caseStatus: "全部", casePort: "全部", caseQuery: "", caseSortKey: "created", caseSortDir: -1, detailRef: null, newType: "空運", openedIntakes: {}, docTriggers: defaultDocTriggers(), intakeAi: { stage: "idle", fileName: "", preview: "", openedRef: null }, statusNotice: null, supplierQuery: "", supplierSubmitted: "", dataMode: "loading", workerVersion: "", statusBusy: false, newCaseBusy: false, intakeBusy: false, intakeResult: null, chargeBusy: false, templateBusy: false, payBusy: false, chargeCardOpen: false, invoiceBusy: false, chargeNotice: null, invoiceNotice: null, pendingDeleteCharge: "", quoteStatus: "全部", quoteType: "全部", quoteCustomer: "全部", quoteQuery: "", quoteBusy: false, quoteNotice: null, refreshing: false, quoteDocWatch: null, invCat: "全部", invPay: "全部", invQuery: "", custQuery: "", custBusy: false, editCustId: "", custImport: null, custImportMsg: null, custEditBusy: false, custImportBusy: false, newQuoteId: "", newQuotePrefill: null, newCustomerId: "", editCaseRef: "", caseEditBusy: false, caseEditErr: "", editChargeId: "", chargeEditBusy: false, chargeEditErr: "", editRateId: "", rateEditBusy: false, rateEditErr: "", rateCat: "全部" };
+      var state = { view: "dashboard", lang: "en", caseType: "全部", caseDir: "全部", caseStatus: "全部", casePort: "全部", caseQuery: "", caseSortKey: "created", caseSortDir: -1, detailRef: null, newType: "空運", openedIntakes: {}, docTriggers: defaultDocTriggers(), intakeAi: { stage: "idle", fileName: "", preview: "", openedRef: null }, statusNotice: null, supplierQuery: "", supplierSubmitted: "", dataMode: "loading", workerVersion: "", statusBusy: false, newCaseBusy: false, intakeBusy: false, intakeResult: null, chargeBusy: false, templateBusy: false, payBusy: false, chargeCardOpen: false, invoiceBusy: false, chargeNotice: null, invoiceNotice: null, pendingDeleteCharge: "", quoteStatus: "全部", quoteType: "全部", quoteCustomer: "全部", quoteQuery: "", quoteBusy: false, quoteNotice: null, refreshing: false, quoteDocWatch: null, invCat: "全部", invPay: "全部", invQuery: "", custQuery: "", custBusy: false, editCustId: "", custImport: null, custImportMsg: null, custEditBusy: false, custImportBusy: false, newQuoteId: "", newQuotePrefill: null, newCustomerId: "", editCaseRef: "", caseEditBusy: false, caseEditErr: "", editChargeId: "", chargeEditBusy: false, chargeEditErr: "", editRateId: "", rateEditBusy: false, rateEditErr: "", rateCat: "全部", repMonth: "全部", repCustomer: "全部", repType: "全部", stmtMonth: "全部", stmtStatus: "全部", stmtQuery: "", stmtGenBusy: false, stmtNotice: null, staleCacheTs: 0 };
 
       /* ---------- 中英文切換（介面文字；貨物資料本身不翻譯） ---------- */
       var ZH_EN = [
@@ -1201,6 +1205,17 @@
         ["：", ": "],
         ["「", ""],
         ["」", ""],
+        ["複製此個案", "Clone Case"],
+        ["取消複製", "Cancel Clone"],
+        ["月度業績與毛利報表", "Monthly Revenue & Profit Report"],
+        ["匯出報表 CSV (Excel)", "Export Report CSV (Excel)"],
+        ["全部月份", "All Months"],
+        ["全部客戶", "All Customers"],
+        ["全部業務", "All Types"],
+        ["毛利率", "Margin %"],
+        ["營業額 (HKD)", "Revenue (HKD)"],
+        ["毛利 (HKD)", "Profit (HKD)"],
+        ["月份", "Month"],
         ["。", "."]
       ];
       /* 把英文顯示值還原為內部中文值（篩選/狀態邏輯用） */
@@ -1216,7 +1231,7 @@
         if (state.lang !== "en" || s == null) return s;
         return String(s).replace(ZH_EN_RE, function (m) { return ZH_EN_MAP[m]; });
       }
-      var NAV_LABELS = { dashboard: ["總覽", "Dashboard"], cases: ["個案一覽", "Cases"], newcase: ["開新單", "New Case"], intake: ["落單認讀", "Order Intake"], invoices: ["發票", "Invoices"], quotations: ["報價", "Quotations"], suppliercheck: ["外判發票核對", "Supplier Invoice Check"], docs: ["文件", "Documents"], docsettings: ["文件生成設定", "Doc Generation Settings"], charges: ["收費項目", "Charge Items"], customers: ["客戶", "Customers"], users: ["使用者管理", "User Management"], manual: ["使用手冊", "User Guide"] };
+      var NAV_LABELS = { dashboard: ["總覽", "Dashboard"], cases: ["個案一覽", "Cases"], newcase: ["開新單", "New Case"], intake: ["落單認讀", "Order Intake"], invoices: ["發票", "Invoices"], statements: ["對帳單", "Statements"], quotations: ["報價", "Quotations"], suppliercheck: ["外判發票核對", "Supplier Invoice Check"], docs: ["文件", "Documents"], docsettings: ["文件生成設定", "Doc Generation Settings"], charges: ["收費項目", "Charge Items"], customers: ["客戶", "Customers"], users: ["使用者管理", "User Management"], manual: ["使用手冊", "User Guide"] };
       function noticeInfo() {
         if (state.refreshing && state.dataMode === "live") return { title: "正在更新資料…", text: "已寫入飛書，正在重新讀取最新資料；完成後會自動顯示，唔使手動重新整理。" + (state.workerVersion ? "（Worker " + state.workerVersion + "）" : ""), btn: "重新整理" };
         if (state.dataMode === "live") return { title: "已接駁飛書（即時數據）", text: "數據即時來自飛書 Base；於本網站進行的操作（開案、轉換狀態、落單開案）會直接寫入飛書。" + (state.workerVersion ? "（Worker " + state.workerVersion + "）" : ""), btn: "重新整理" };
@@ -1517,6 +1532,16 @@
         });
         return out;
       }
+      var STATEMENTS = [];
+      var STATEMENTS_FETCHED = false;
+      function normStatement(s) {
+        return {
+          recordId: s.recordId || "", no: s.no || "", customer: s.customer || "", asAt: s.asAt || "", reportDate: s.reportDate || "",
+          curr: s.curr || "HKD", total: Number(s.total) || 0, status: s.status || "草稿",
+          b0: Number(s.b0) || 0, b1: Number(s.b1) || 0, b2: Number(s.b2) || 0, b3: Number(s.b3) || 0, b4: Number(s.b4) || 0,
+          hasFile: !!s.hasFile, fileToken: s.fileToken || "", fileExtra: s.fileExtra || "", fileName: s.fileName || "", note: s.note || ""
+        };
+      }
       function normQuote(q) {
         return { recordId: q.recordId || "", no: q.no || "", customerId: q.customerId || "", customer: q.customer || "", type: q.type || "", date: q.date || "", validUntil: q.validUntil || "", bizType: q.bizType || "", dir: q.dir || "", pol: q.pol || "", pod: q.pod || "", charges: q.charges || [], summary: q.summary || "", total: q.total == null ? 0 : q.total, status: q.status || "", cases: q.cases || [], caseIds: q.caseIds || [], hasFile: !!q.hasFile, fileToken: q.fileToken || "", fileExtra: q.fileExtra || "", fileName: q.fileName || "", remark: q.remark || "", creator: q.creator || "", createdAt: q.createdAt || "" };
       }
@@ -1542,6 +1567,10 @@
           return { recordId: p.recordId || "", name: p.name || "", code: p.code || "", type: p.type || "", country: p.country || "" };
         });
         QUOTATIONS = ((bodies.quotations && bodies.quotations.quotations) || []).map(normQuote);
+        if (bodies.statements && Array.isArray(bodies.statements.statements)) {
+          STATEMENTS = bodies.statements.statements.map(normStatement);
+          STATEMENTS_FETCHED = true;
+        }
         if (bodies.fx && bodies.fx.rates) FX_HKD = bodies.fx.rates;
         state.openedIntakes = {};
         rebuildTotals();
@@ -1562,7 +1591,8 @@
             return {
               cases: { cases: b.cases }, charges: { charges: b.charges }, invoices: { invoices: b.invoices },
               documents: { documents: b.documents }, bookings: { bookings: b.bookings }, rates: { rates: b.rates },
-              customers: { customers: b.customers }, ports: { ports: b.ports }, fx: b.fx, quotations: { quotations: b.quotations }
+              customers: { customers: b.customers }, ports: { ports: b.ports }, fx: b.fx, quotations: { quotations: b.quotations },
+              statements: Array.isArray(b.statements) ? { statements: b.statements } : null
             };
           }
           if (r.status === 404) return fetchAllLiveLegacy();
@@ -1596,19 +1626,39 @@
         render();
       }
       function saveBootCache(bodies) {
-        try { sessionStorage.setItem("aml_boot_cache", JSON.stringify({ ts: Date.now(), bodies: bodies })); } catch (e) {}
+        var payload = JSON.stringify({ ts: Date.now(), bodies: bodies });
+        try { sessionStorage.setItem("aml_boot_cache", payload); } catch (e) {}
+        try { localStorage.setItem("aml_last_good_cache", payload); } catch (e) {}
       }
-      function loadBootCache() {
+      function loadBootCache(allowStale) {
         try {
-          var raw = sessionStorage.getItem("aml_boot_cache");
+          var raw = sessionStorage.getItem("aml_boot_cache") || (allowStale ? localStorage.getItem("aml_last_good_cache") : "");
           if (!raw) return null;
           var obj = JSON.parse(raw);
-          if (!obj || !obj.bodies || Date.now() - (obj.ts || 0) > 600000) return null;
-          return obj.bodies;
+          if (!obj || !obj.bodies) return null;
+          if (!allowStale && Date.now() - (obj.ts || 0) > 600000) return null;
+          return allowStale ? obj : obj.bodies;
         } catch (e) { return null; }
       }
       function clearBootCache() {
         try { sessionStorage.removeItem("aml_boot_cache"); } catch (e) {}
+        try { localStorage.removeItem("aml_last_good_cache"); } catch (e) {}
+        STATEMENTS = []; STATEMENTS_FETCHED = false;
+      }
+      function fallbackOnTransientError(errMsg) {
+        state.connectErr = errMsg || "unknown";
+        if (typeof AUTH !== "undefined" && AUTH.token) {
+          var last = loadBootCache(true);
+          if (last && last.bodies) {
+            applyLiveData(last.bodies);
+            state.staleCacheTs = last.ts || Date.now();
+            state.dataMode = "live";
+            render();
+            return true;
+          }
+        }
+        enterSnapshot();
+        return false;
       }
       function connectLive(healthBody, prefetchedBootP) {
         state.dataMode = "loading";
@@ -1623,10 +1673,11 @@
             saveBootCache(bodies);
             state.dataMode = "live";
             state.connectErr = "";
+            state.staleCacheTs = 0;
             render();
             return true;
           });
-        }).catch(function (e) { state.connectErr = (e && e.message) || "unknown"; enterSnapshot(); return false; });
+        }).catch(function (e) { return fallbackOnTransientError(e && e.message); });
       }
       var LAST_LIVE_AT = 0;
       var BG_REFRESH_BUSY = false;
@@ -1675,7 +1726,7 @@
       function refreshLive(after) {
         if (state.dataMode !== "live") { connectLive(); return; }
         state.refreshing = true; render();
-        fetchAllLive(true).then(function (bodies) { state.refreshing = false; applyLiveData(bodies); saveBootCache(bodies); render(); if (after) after(); }).catch(function (e) { state.refreshing = false; state.connectErr = (e && e.message) || "unknown"; enterSnapshot(); });
+        fetchAllLive(true).then(function (bodies) { state.refreshing = false; state.staleCacheTs = 0; applyLiveData(bodies); saveBootCache(bodies); render(); if (after) after(); }).catch(function (e) { state.refreshing = false; fallbackOnTransientError(e && e.message); });
       }
 
       /* ---------- 報價 PDF 自動等候 ---------- */
@@ -2062,8 +2113,64 @@
           '<div class="kpi"><div class="k-label">待核對落單</div><div class="k-value">' + pendingIntake + ' 份</div><div class="k-note">客人落單認讀待處理</div></div>' +
           "</div>" +
           (leaks.length ? '<h2 class="section-title">漏開票警告</h2>' + leakHtml : "") +
+          (state.staleCacheTs ? '<div class="alert-box" style="margin-bottom:14px"><span aria-hidden="true">⚠</span><span>飛書暫時重整索引或連線不穩，現顯示上次正常快取（' + esc(new Date(state.staleCacheTs).toLocaleTimeString()) + '），系統會於稍後自動重試。</span></div>' : "") +
+          dashboardReportHtml() +
           '<h2 class="section-title">最近個案</h2>' + caseTable(recent, true) +
           '<div class="footer-note">參考匯率（飛書「Exchange rate」表）：CNY = HKD ' + (FX_HKD.CNY || 1.153) + ' · USD = HKD ' + (FX_HKD.USD || 7.85) + '。個別收費行可另設匯率覆蓋。金額以飛書 Base 記錄的 TOTAL 為準；逐行金額以 2 位小數顯示，相加或與總額相差 0.01。</div>';
+      }
+
+      function caseMonthOf(c) {
+        var d = c.createdAt || c.etd || "";
+        return /^\d{4}-\d{2}/.test(d) ? d.slice(0, 7) : "未填日期";
+      }
+      function reportFilteredCases() {
+        return CASES.filter(function (c) {
+          if (state.repMonth !== "全部" && caseMonthOf(c) !== state.repMonth) return false;
+          if (state.repCustomer !== "全部" && (c.shipper || "") !== state.repCustomer) return false;
+          if (state.repType !== "全部" && c.type !== state.repType) return false;
+          return true;
+        });
+      }
+      function dashboardReportHtml() {
+        var months = {}, custs = {};
+        CASES.forEach(function (c) { months[caseMonthOf(c)] = 1; if (c.shipper) custs[c.shipper] = 1; });
+        var mList = Object.keys(months).sort().reverse();
+        var cList = Object.keys(custs).sort();
+        var filtered = reportFilteredCases();
+        var byMonth = {};
+        var sumRev = 0, sumCost = 0;
+        filtered.forEach(function (c) {
+          var t = totals(c.ref);
+          var m = caseMonthOf(c);
+          if (!byMonth[m]) byMonth[m] = { count: 0, rev: 0, cost: 0 };
+          byMonth[m].count++; byMonth[m].rev += t.rev; byMonth[m].cost += t.cost;
+          sumRev += t.rev; sumCost += t.cost;
+        });
+        var sumProf = sumRev - sumCost;
+        var margin = sumRev > 0 ? ((sumProf / sumRev) * 100).toFixed(1) + "%" : "—";
+        var mOpts = '<option value="全部"' + (state.repMonth === "全部" ? " selected" : "") + '>全部月份</option>' + mList.map(function (m) { return '<option value="' + esc(m) + '"' + (state.repMonth === m ? " selected" : "") + '>' + esc(m) + '</option>'; }).join("");
+        var cOpts = '<option value="全部"' + (state.repCustomer === "全部" ? " selected" : "") + '>全部客戶</option>' + cList.map(function (n) { return '<option value="' + esc(n) + '"' + (state.repCustomer === n ? " selected" : "") + '>' + esc(n) + '</option>'; }).join("");
+        var tOpts = ["全部", "空運", "海運", "本地派送"].map(function (tp) { return '<option value="' + esc(tp) + '"' + (state.repType === tp ? " selected" : "") + '>' + esc(tp === "全部" ? "全部業務" : tp) + '</option>'; }).join("");
+        var rows = Object.keys(byMonth).sort().reverse().map(function (m) {
+          var g = byMonth[m], pr = g.rev - g.cost, mg = g.rev > 0 ? ((pr / g.rev) * 100).toFixed(1) + "%" : "—";
+          return '<tr><td class="mono">' + esc(m) + '</td><td class="num">' + g.count + '</td><td class="num">' + fmt(g.rev) + '</td><td class="num">' + fmt(g.cost) + '</td><td class="num' + (pr < 0 ? " neg" : "") + '">' + fmt(pr) + '</td><td class="num">' + mg + '</td></tr>';
+        }).join("");
+        return '<div class="card" style="margin-top:16px">' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px">' +
+          '<h2 class="section-title" style="margin:0">月度業績與毛利報表</h2>' +
+          '<button type="button" class="btn ghost small" id="dash-export-report">匯出報表 CSV (Excel)</button></div>' +
+          '<div class="toolbar" style="margin-bottom:12px">' +
+          '<select id="rep-month" class="search-input">' + mOpts + '</select>' +
+          '<select id="rep-customer" class="search-input">' + cOpts + '</select>' +
+          '<select id="rep-type" class="search-input">' + tOpts + '</select></div>' +
+          '<div class="summary-strip" style="margin-bottom:12px">' +
+          '<div class="s"><div class="k">個案數</div><div class="v">' + filtered.length + '</div></div>' +
+          '<div class="s"><div class="k">營業額 (HKD)</div><div class="v">' + fmt(sumRev) + '</div></div>' +
+          '<div class="s"><div class="k">供應商成本 (HKD)</div><div class="v">' + fmt(sumCost) + '</div></div>' +
+          '<div class="s"><div class="k">毛利 (HKD)</div><div class="v' + (sumProf < 0 ? " neg" : "") + '">' + fmt(sumProf) + '</div></div>' +
+          '<div class="s"><div class="k">毛利率</div><div class="v">' + margin + '</div></div></div>' +
+          '<div class="table-wrap"><table class="data"><thead><tr><th>月份</th><th style="text-align:right">個案數</th><th style="text-align:right">營業額 (HKD)</th><th style="text-align:right">供應商成本 (HKD)</th><th style="text-align:right">毛利 (HKD)</th><th style="text-align:right">毛利率</th></tr></thead><tbody>' +
+          (rows || '<tr><td colspan="6" class="muted">暫無符合條件的個案記錄。</td></tr>') + '</tbody></table></div></div>';
       }
 
       /* ---------- 個案一覽 ---------- */
@@ -2159,7 +2266,8 @@
         var h = '<a class="back-link" href="#" data-nav-go="cases">← 返回個案一覽</a>' +
           '<div class="page-head"><div><h1 class="mono" style="letter-spacing:.02em">' + esc(c.ref) + "</h1>" +
           '<div class="sub">' + esc(detailTitle) +
-          (c.pending ? ' <span class="badge badge-warn">' + esc(c.pending) + "</span>" : "") + "</div></div></div>";
+          (c.pending ? ' <span class="badge badge-warn">' + esc(c.pending) + "</span>" : "") + '</div></div>' +
+          '<button class="btn ghost" type="button" data-clone-case="' + esc(c.ref) + '">複製此個案</button></div>';
 
         if (hasLeak(ref)) {
           h += '<div class="alert-box" style="margin-bottom:14px"><span aria-hidden="true">⚠</span><span>漏開票提示：本案已收供應商發票，未向客人開票。<a href="#" data-nav-go="suppliercheck">去外判發票核對 →</a></span></div>';
@@ -2502,6 +2610,7 @@
           ? '<div class="ref-preview"><span>下一個編號（預計，提交時系統按飛書即時數據編配，如有重複會自動順延）：</span><span class="big-ref mono">' + nextRefPreview(t) + '</span><span>（AML＋業務字母：空運 A／海運 S＋年月＋流水號）</span></div>'
           : '<div class="ref-preview"><span>新個案 Reference No. 預覽（統一編號：Job No. ＝ Invoice No. ＝ ' + (t === "海運" ? "HBL" : t === "空運" ? "HAWB" : "派送單") + ' No.）：</span><span class="big-ref mono" id="ref-preview">' + refPreview(t) + "</span></div>";
         return '<div class="page-head"><div><h1>開新單</h1><div class="sub">先選業務類型，表格會按空運/海運/本地派送的落單格式顯示</div></div></div>' +
+          (pre.clonedFrom ? '<div class="gen-notice" style="margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><span>正在複製個案 <strong class="mono">' + esc(pre.clonedFrom) + '</strong> 的航線、客戶與 ' + ((pre.charges || []).length) + ' 項收費；請修改 ETD、件數及重量後建立個案。</span><button type="button" class="btn ghost small" data-action="cancel-clone">取消複製</button></div>' : "") +
           '<div class="type-picker">' + typeCards + "</div>" +
           (t === "本地派送" ? '<div class="note-box" style="margin-bottom:16px">本地派送沒有落單表格，客人以電郵通知；此頁面供人手開案之用（電郵格式樣本待客人提供）。</div>' +
             (live ? "" : '<div class="note-box" style="margin-bottom:16px">注意：本地派送為參考版新增的開案入口，目前飛書 Base 個案主表並無此業務的實際個案。</div>') : "") +
@@ -3270,6 +3379,7 @@
         else if (state.view === "newcase") html = viewNewCase();
         else if (state.view === "intake") html = viewIntake();
         else if (state.view === "invoices") html = viewInvoices();
+        else if (state.view === "statements") html = viewStatements();
         else if (state.view === "quotations") html = viewQuotations();
         else if (state.view === "suppliercheck") html = viewSupplierCheck();
         else if (state.view === "docs") html = viewDocs();
@@ -3278,7 +3388,7 @@
         else if (state.view === "customers") html = viewCustomers();
         else if (state.view === "users") html = viewUsers();
         else if (state.view === "manual") html = viewManual();
-        content.innerHTML = state.view === "manual" ? html : trText(html);
+        content.innerHTML = (state.view === "manual" || state.view === "statements") ? html : trText(html);
         applyStaticLang();
         updateBadges();
         document.querySelectorAll(".nav-btn").forEach(function (b) {
@@ -3289,9 +3399,71 @@
         bindView();
         hydrateRealThumbs();
       }
+      function loadStatements(force) {
+        if (state.dataMode !== "live") return;
+        if (STATEMENTS_FETCHED && !force) return;
+        apiFetch("/api/statements").then(function (r) {
+          if (r.status === 200 && r.body && r.body.ok && Array.isArray(r.body.statements)) {
+            STATEMENTS = r.body.statements.map(normStatement);
+            STATEMENTS_FETCHED = true;
+            if (state.view === "statements") render();
+          } else if (r.status === 404) {
+            STATEMENTS_FETCHED = true;
+            state.stmtNotice = { warn: true, msg: tt("後端 Worker 尚未升級至 v1.0.41（未啟用 /api/statements 端點）。升級 Worker 後即可在此直接檢視及一鍵生成每月對帳單；現階段可於飛書 Base「對帳單」表查看。", "Backend Worker is not yet on v1.0.41 (/api/statements not enabled). Once updated, statements and one-click generation will work directly here; meanwhile view them in Feishu Base.") };
+            if (state.view === "statements") render();
+          }
+        }).catch(function () {});
+      }
+      function viewStatements() {
+        var en = state.lang === "en";
+        var t = function (zh, eng) { return en ? eng : zh; };
+        var d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 1);
+        var defaultMonth = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+        var months = {};
+        STATEMENTS.forEach(function (s) { var m = (s.asAt || "").slice(0, 7); if (m) months[m] = 1; });
+        var q = (state.stmtQuery || "").toLowerCase();
+        var list = STATEMENTS.filter(function (s) {
+          if (state.stmtMonth !== "全部" && (s.asAt || "").slice(0, 7) !== state.stmtMonth) return false;
+          if (state.stmtStatus !== "全部" && s.status !== state.stmtStatus) return false;
+          if (q && (s.no + " " + s.customer).toLowerCase().indexOf(q) === -1) return false;
+          return true;
+        });
+        var rows = list.map(function (s) {
+          return '<tr><td class="mono">' + esc(s.no) + '</td><td>' + esc(s.customer) + '</td><td class="mono">' + esc(fmtDate(s.asAt)) + '</td><td>' + esc(s.curr) + '</td>' +
+            '<td class="num"><strong>' + fmt(s.total) + '</strong></td>' +
+            '<td class="num small">' + fmt(s.b0) + '</td><td class="num small">' + fmt(s.b1) + '</td><td class="num small">' + fmt(s.b2) + '</td><td class="num small">' + fmt(s.b3) + '</td><td class="num small">' + fmt(s.b4) + '</td>' +
+            '<td><span class="badge">' + esc(s.status) + '</span></td>' +
+            '<td>' + (s.hasFile && s.fileToken ? viewFileBtn(s.fileToken, s.fileExtra) : '<span class="muted small">' + t("未生成", "Pending") + '</span>') + '</td></tr>';
+        }).join("");
+        var mOpts = '<option value="全部"' + (state.stmtMonth === "全部" ? " selected" : "") + '>' + t("全部月份", "All Months") + '</option>' +
+          Object.keys(months).sort().reverse().map(function (m) { return '<option value="' + esc(m) + '"' + (state.stmtMonth === m ? " selected" : "") + '>' + esc(m) + '</option>'; }).join("");
+        var noticeHtml = "";
+        if (state.stmtNotice) {
+          noticeHtml = state.stmtNotice.error
+            ? '<div class="alert-box" style="margin-bottom:12px"><span aria-hidden="true">⚠</span><span>' + esc(state.stmtNotice.error) + '</span></div>'
+            : (state.stmtNotice.warn
+              ? '<div class="note-box" style="margin-bottom:12px">' + esc(state.stmtNotice.msg) + '</div>'
+              : '<div class="gen-notice" style="margin-bottom:12px"><strong>' + esc(state.stmtNotice.msg) + '</strong></div>');
+        }
+        return '<div class="page-head"><div><h1>' + t("對帳單（月結單）", "Monthly Statements") + '</h1>' +
+          '<div class="sub">' + t("按（客戶，貨幣）自動彙整未收客人發票與五格賬齡，支援一鍵生成與 PDF 下載", "Monthly customer statements grouped by (Customer, Currency) with 5 aging buckets & PDF download") + '</div></div></div>' +
+          noticeHtml +
+          '<div class="card" style="margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">' +
+          '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><label for="stmt-gen-month" style="font-weight:600">' + t("手動生成指定月份對帳單：", "Generate Statements for Month:") + '</label>' +
+          '<input id="stmt-gen-month" type="month" class="search-input" value="' + esc(defaultMonth) + '" />' +
+          '<button type="button" class="btn primary" id="stmt-gen-btn"' + (state.stmtGenBusy ? " disabled" : "") + '>' + (state.stmtGenBusy ? t("生成中…", "Generating…") : t("一鍵生成對帳單", "Generate Statements")) + '</button></div>' +
+          '<span class="small muted">' + t("冪等保護：同月同客戶已存在會自動跳過，不會重複建立。", "Idempotent: existing customer statements for that month are safely skipped.") + '</span></div>' +
+          '<div class="toolbar"><select id="stmt-month" class="search-input">' + mOpts + '</select>' +
+          '<select id="stmt-status" class="search-input"><option value="全部"' + (state.stmtStatus === "全部" ? " selected" : "") + '>' + t("全部狀態", "All Statuses") + '</option><option value="草稿"' + (state.stmtStatus === "草稿" ? " selected" : "") + '>' + t("草稿", "Draft") + '</option><option value="已發送"' + (state.stmtStatus === "已發送" ? " selected" : "") + '>' + t("已發送", "Sent") + '</option><option value="已結清"' + (state.stmtStatus === "已結清" ? " selected" : "") + '>' + t("已結清", "Settled") + '</option></select>' +
+          '<input id="stmt-search" class="search-input" type="search" placeholder="' + t("搜尋編號 / 客戶", "Search No. / Customer") + '" value="' + esc(state.stmtQuery) + '" /></div>' +
+          '<div class="table-wrap"><table class="data"><thead><tr><th>' + t("對帳單編號", "Statement No.") + '</th><th>' + t("客戶", "Customer") + '</th><th>' + t("結算日", "As At") + '</th><th>' + t("貨幣", "Curr") + '</th><th style="text-align:right">' + t("應收總額", "Total") + '</th><th style="text-align:right">' + t("當月", "Curr M") + '</th><th style="text-align:right">' + t("上月", "1M") + '</th><th style="text-align:right">' + t("2月前", "2M") + '</th><th style="text-align:right">' + t("3月前", "3M") + '</th><th style="text-align:right">' + t("3月+", "3M+") + '</th><th>' + t("狀態", "Status") + '</th><th>PDF</th></tr></thead><tbody>' +
+          (rows || '<tr><td colspan="12" class="muted">' + t("暫無對帳單記錄。", "No statements found.") + '</td></tr>') + '</tbody></table></div>';
+      }
+
       function go(view) {
         state.view = view;
         render();
+        if (view === "statements") loadStatements(false);
         if (state.dataMode === "live" && (view === "dashboard" || view === "cases" || view === "quotations") && Date.now() - LAST_LIVE_AT > 15000) {
           bgRefreshLive(false);
         }
@@ -3466,6 +3638,60 @@
         bindDebouncedSearch("invoice-search", "invQuery");
         bindDebouncedSearch("quote-search", "quoteQuery");
         bindDebouncedSearch("cust-search", "custQuery");
+        var repM = document.getElementById("rep-month");
+        if (repM) repM.addEventListener("change", function () { state.repMonth = repM.value; render(); });
+        var repC = document.getElementById("rep-customer");
+        if (repC) repC.addEventListener("change", function () { state.repCustomer = repC.value; render(); });
+        var repT = document.getElementById("rep-type");
+        if (repT) repT.addEventListener("change", function () { state.repType = repT.value; render(); });
+        var dashExp = document.getElementById("dash-export-report");
+        if (dashExp) {
+          dashExp.addEventListener("click", function () {
+            var list = reportFilteredCases();
+            var lines = [["Month", "Reference No.", "Type", "Direction", "Status", "Customer / Shipper", "Consignee", "POL", "POD", "ETD", "Revenue (HKD)", "Cost (HKD)", "Profit (HKD)", "Margin %"].map(csvEsc).join(",")];
+            list.forEach(function (c) {
+              var t = totals(c.ref), pr = t.rev - t.cost, mg = t.rev > 0 ? ((pr / t.rev) * 100).toFixed(1) + "%" : "";
+              lines.push([caseMonthOf(c), c.ref, c.type, c.dir, c.status, c.shipper, c.consignee, c.pol, c.pod, c.etd, t.rev.toFixed(2), t.cost.toFixed(2), pr.toFixed(2), mg].map(csvEsc).join(","));
+            });
+            var blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+            var a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = "alpha-profit-report-" + todayStr() + ".csv";
+            a.click();
+          });
+        }
+        var stmtM = document.getElementById("stmt-month");
+        if (stmtM) stmtM.addEventListener("change", function () { state.stmtMonth = stmtM.value; render(); });
+        var stmtS = document.getElementById("stmt-status");
+        if (stmtS) stmtS.addEventListener("change", function () { state.stmtStatus = stmtS.value; render(); });
+        bindDebouncedSearch("stmt-search", "stmtQuery");
+        var stmtBtn = document.getElementById("stmt-gen-btn");
+        if (stmtBtn) {
+          stmtBtn.addEventListener("click", function () {
+            if (state.stmtGenBusy || state.dataMode !== "live") return;
+            var mi = document.getElementById("stmt-gen-month");
+            var month = mi ? mi.value : "";
+            state.stmtGenBusy = true; state.stmtNotice = null; render();
+            apiJson("/api/statements/generate", "POST", month ? { month: month } : {}).then(function (r) {
+              state.stmtGenBusy = false;
+              if (r.status === 404) {
+                state.stmtNotice = { warn: true, msg: tt("後端 Worker 尚未升級至 v1.0.41，未支援網頁一鍵生成對帳單。", "Worker is not yet on v1.0.41; one-click generation requires the Worker upgrade.") };
+                render(); return;
+              }
+              if (!r.body || !r.body.ok) {
+                state.stmtNotice = { error: apiErrorText(r, "生成對帳單失敗") };
+                render(); return;
+              }
+              var genCnt = (r.body.generated || []).length, skipCnt = (r.body.skipped || []).length;
+              state.stmtNotice = { msg: tt("對帳單生成完成（" + (r.body.month || month) + "）：新增 " + genCnt + " 份，跳過已存在 " + skipCnt + " 份；DocuGenius PDF 約 1 分鐘後出現。", "Statements generated (" + (r.body.month || month) + "): " + genCnt + " created, " + skipCnt + " skipped; DocuGenius PDFs appear in ~1 min.") };
+              loadStatements(true); render();
+            }).catch(function (e) {
+              state.stmtGenBusy = false;
+              state.stmtNotice = { error: (e && e.message) || "連線失敗" };
+              render();
+            });
+          });
+        }
         var custAdd = document.getElementById("cust-add");
         if (custAdd) {
           custAdd.addEventListener("click", function () {
@@ -4073,6 +4299,8 @@
                       else if ((qpre.charges || []).length === 0) extra += "<div>此報價單冇收費項目</div>";
                       if (linked) extra += "<div>報價單 " + esc(qpre.no || "") + " 已連結此個案</div>";
                       if ((attached || 0) > 0) extra += "<div>報價單 PDF 已附加到個案（連同總金額）</div>";
+                    } else if (qpre && qpre.clonedFrom) {
+                      if (copied > 0) extra += "<div>已由個案 " + esc(qpre.clonedFrom) + " 複製 " + copied + " 行收費" + (failed ? "（" + failed + " 行未能寫入）" : "") + "</div>";
                     }
                     res3.innerHTML = trText('<div class="success-box"><h3>個案已建立並寫入飛書：<span class="mono">' + esc(nc.ref) + "</span></h3>" +
                       "<div>" + typeChip(nc.type) + " · Shipper：" + esc(nc.shipper || "—") + " · Consignee：" + esc(nc.consignee || "—") + "</div>" +
@@ -4081,11 +4309,12 @@
                     res3.scrollIntoView({ behavior: "smooth", block: "nearest" });
                   }
                 };
-                if (qid && qpre) {
+                if ((qid && qpre) || (qpre && qpre.clonedFrom && (qpre.charges || []).length)) {
                   var qcharges = (qpre.charges || []).filter(function (ch) { return ch && ch.name && ch.price != null && ch.qty > 0; });
                   var ci = 0, copied = 0, failed = 0;
                   var stepQ = function () {
                     if (ci >= qcharges.length) {
+                      if (!qid) { finishNewCase(copied, failed, false, 0); return; }
                       apiJson("/api/quotations/" + encodeURIComponent(qid), "PATCH", { caseId: nc.recordId }).then(function (lr) {
                         var linked = !!(lr.body && lr.body.ok);
                         var attached = (lr.body && lr.body.quotationFileAttached) || 0;
@@ -4097,7 +4326,7 @@
                       return;
                     }
                     var ch = qcharges[ci++];
-                    apiJson("/api/cases/" + encodeURIComponent(nc.recordId) + "/charges", "POST", { name: ch.name, cat: "向客收費", curr: ch.curr || "HKD", price: ch.price, unit: ch.unit || undefined, qty: ch.qty, rate: ch.rate || undefined }).then(function (cr) {
+                    apiJson("/api/cases/" + encodeURIComponent(nc.recordId) + "/charges", "POST", { name: ch.name, cat: ch.cat || "向客收費", curr: ch.curr || "HKD", price: ch.price, unit: ch.unit || undefined, qty: ch.qty, rate: ch.rate || undefined }).then(function (cr) {
                       if (cr.body && cr.body.ok) { copied++; if (cr.body.recordId) copiedCharges.push({ recordId: cr.body.recordId, ch: ch }); } else failed++;
                       stepQ();
                     }).catch(function () { failed++; stepQ(); });
@@ -4315,7 +4544,7 @@
       document.addEventListener("click", function (ev) {
         if (ev.target && ev.target.id === "preview-overlay") { closePreview(); return; }
         if (ev.target && ev.target.closest && ev.target.closest("[data-file-link]")) return;
-        var t = ev.target.closest("[data-nav],[data-nav-go],[data-open-case],[data-seg],[data-newtype],[data-open-intake],[data-ai-demo],[data-ai-reset],[data-ai-open],[data-reset-triggers],[data-preview-doc],[data-preview-invoice],[data-close-preview],[data-check-bill],[data-clear-supplier],[data-notice-refresh],[data-del-charge],[data-gen-invoice],[data-action]");
+        var t = ev.target.closest("[data-nav],[data-nav-go],[data-open-case],[data-clone-case],[data-seg],[data-newtype],[data-open-intake],[data-ai-demo],[data-ai-reset],[data-ai-open],[data-reset-triggers],[data-preview-doc],[data-preview-invoice],[data-close-preview],[data-check-bill],[data-clear-supplier],[data-notice-refresh],[data-del-charge],[data-gen-invoice],[data-action]");
         if (!t) return;
         if (t.hasAttribute("data-action") && t.getAttribute("data-action") === "toggle-charge-card") { state.chargeCardOpen = !state.chargeCardOpen; render(); }
         else if (t.hasAttribute("data-action") && t.getAttribute("data-action") === "toggle-pay") { togglePay(t.getAttribute("data-invoice-id"), t.getAttribute("data-next-pay")); }
@@ -4324,6 +4553,26 @@
         else if (t.hasAttribute("data-action") && t.getAttribute("data-action") === "qf-add-rate") { var rsel = document.getElementById("qf-rate-sel"); var qfl2 = document.getElementById("qf-lines"); if (rsel && qfl2 && RATES[Number(rsel.value)]) { var rr = RATES[Number(rsel.value)]; var d2 = document.createElement("div"); d2.innerHTML = qfLineHtml({ name: rr.name, curr: rr.curr, price: rr.price, unit: rr.unit, qty: 1 }); qfl2.appendChild(d2.firstChild); updQfTotal(); } }
         else if (t.hasAttribute("data-action") && t.getAttribute("data-action") === "quote-upload-btn") { var qin = document.querySelector('.quote-file-input[data-qid="' + t.getAttribute("data-qid") + '"]'); if (qin) qin.click(); }
         else if (t.hasAttribute("data-action") && t.getAttribute("data-action") === "quote-create-case") { createCaseFromQuotation(t.getAttribute("data-qid")); }
+        else if (t.hasAttribute("data-action") && t.getAttribute("data-action") === "cancel-clone") { state.newQuotePrefill = null; state.newCustomerId = ""; render(); }
+        else if (t.hasAttribute("data-clone-case")) {
+          var cref = t.getAttribute("data-clone-case");
+          var src = findCase(cref);
+          if (src) {
+            var srcCharges = CHARGES.filter(function (ch) { return ch.case === src.ref; }).map(function (ch) {
+              return { name: ch.name, cat: ch.cat || "向客收費", curr: ch.curr || "HKD", price: ch.price, unit: ch.unit || "", qty: ch.qty, rate: ch.rate || null };
+            });
+            state.newType = NEW_FIELDS[src.type] ? src.type : "空運";
+            state.newQuoteId = "";
+            state.newCustomerId = "";
+            CUSTOMERS.forEach(function (cu) { if (cu.name === src.shipper) state.newCustomerId = cu.recordId; });
+            state.newQuotePrefill = {
+              clonedFrom: src.ref, shipper: src.shipper || "", consignee: src.consignee || "", notify: src.notify || "",
+              pol: src.pol || "", pod: src.pod || "", finalDest: src.finalDest || "", flight: src.flight || "",
+              dir: src.dir || "出口", desc: src.desc || "", container: src.container || "", charges: srcCharges
+            };
+            go("newcase");
+          }
+        }
         else if (t.hasAttribute("data-notice-refresh")) { refreshLive(); }
         else if (t.hasAttribute("data-gen-invoice")) {
           if (state.invoiceBusy) return;
