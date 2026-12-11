@@ -1539,6 +1539,7 @@
         state.openedIntakes = {};
         rebuildTotals();
         DOCGEN = deriveDocGen();
+        LAST_LIVE_AT = Date.now();
       }
       function fetchAllLive(fresh) {
         /* 首選 /api/bootstrap：一次請求攞齊（Worker 內部並行讀飛書）；
@@ -1603,6 +1604,49 @@
             return true;
           });
         }).catch(function (e) { state.connectErr = (e && e.message) || "unknown"; enterSnapshot(); return false; });
+      }
+      var LAST_LIVE_AT = 0;
+      var BG_REFRESH_BUSY = false;
+      var TOTALS_REFRESH_TIMER = null;
+      function liveDataSignature() {
+        return [
+          CASES.map(function (c) { return c.ref + "|" + c.status + "|" + (c.revTotal == null ? "" : c.revTotal) + "|" + (c.costTotal == null ? "" : c.costTotal) + "|" + (c.invoiceDoc || "") + "|" + (c.quotationDoc || ""); }).join(";"),
+          CHARGES.map(function (ch) { return ch.recordId + "|" + ch.amount + "|" + ch.price + "|" + ch.qty; }).join(";"),
+          INVOICES.map(function (i) { return i.recordId + "|" + i.pay + "|" + i.total; }).join(";"),
+          INTAKES.map(function (b) { return b.recordId + "|" + b.status + "|" + b.caseRef; }).join(";"),
+          QUOTATIONS.map(function (q) { return q.no + "|" + q.status + "|" + (q.hasFile ? "1" : "0"); }).join(";")
+        ].join("##");
+      }
+      function bgRefreshLive(force) {
+        if (state.dataMode !== "live" || state.refreshing || BG_REFRESH_BUSY) return;
+        if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
+        BG_REFRESH_BUSY = true;
+        var before = liveDataSignature();
+        fetchAllLive(!!force).then(function (bodies) {
+          BG_REFRESH_BUSY = false;
+          applyLiveData(bodies);
+          var editing = !!(state.editCaseRef || state.editChargeId || state.editCustId || state.editRateId);
+          if (!editing && liveDataSignature() !== before) render();
+        }).catch(function () { BG_REFRESH_BUSY = false; });
+      }
+      function scheduleTotalsRefresh() {
+        if (TOTALS_REFRESH_TIMER) clearTimeout(TOTALS_REFRESH_TIMER);
+        TOTALS_REFRESH_TIMER = setTimeout(function () {
+          TOTALS_REFRESH_TIMER = null;
+          bgRefreshLive(true);
+        }, 35000);
+      }
+      setInterval(function () {
+        if (state.dataMode !== "live") return;
+        if (state.view !== "dashboard" && state.view !== "cases" && state.view !== "quotations") return;
+        if (Date.now() - LAST_LIVE_AT > 45000) bgRefreshLive(false);
+      }, 60000);
+      if (typeof document !== "undefined") {
+        document.addEventListener("visibilitychange", function () {
+          if (document.visibilityState === "visible" && state.dataMode === "live" && Date.now() - LAST_LIVE_AT > 30000) {
+            if (state.view === "dashboard" || state.view === "cases" || state.view === "quotations" || state.view === "detail") bgRefreshLive(false);
+          }
+        });
       }
       function refreshLive(after) {
         if (state.dataMode !== "live") { connectLive(); return; }
@@ -1904,6 +1948,16 @@
         return '<div class="table-wrap"><table class="data"><thead>' + head + "</thead><tbody>" +
           (rows || '<tr><td colspan="10"><div class="empty-state">沒有符合條件的個案。</div></td></tr>') + "</tbody></table></div>";
       }
+      function chargeAmount(ch) {
+        var a = Number(ch && ch.amount) || 0;
+        if (a !== 0) return a;
+        var p = Number(ch && ch.price) || 0, q = Number(ch && ch.qty) || 0;
+        if (p > 0 && q > 0) {
+          var r = (Number(ch.rate) > 0) ? Number(ch.rate) : ((!ch.curr || ch.curr === "HKD") ? 1 : (typeof refRate === "function" ? refRate(ch.curr) : 1));
+          return Math.round(p * q * r * 100) / 100;
+        }
+        return 0;
+      }
       function chargeRows(list, deletable) {
         return list.map(function (ch) {
           if (deletable && ch.recordId && state.editChargeId === ch.recordId) {
@@ -1921,7 +1975,7 @@
               "<div class='small muted' style='margin-top:4px'>匯率 <input id='ce-rate' class='search-input' type='number' step='any' min='0' value='" + esc(ch.rate > 0 ? String(ch.rate) : "") + "' placeholder='" + esc(ratePh) + "' style='width:84px' /></div></td>" +
                             "<td data-label='單位'><input id='ce-unit' class='search-input' type='text' value='" + esc(ch.unit) + "' style='width:80px' /></td>" +
               "<td data-label='數量' class='num'><input id='ce-qty' class='search-input' type='number' step='any' min='0' value='" + esc(ch.qty == null ? "" : String(ch.qty)) + "' style='width:100px;text-align:right' /></td>" +
-              "<td data-label='金額 (HKD)' class='num'>" + fmt(ch.amount) + "</td>" +
+              "<td data-label='金額 (HKD)' class='num'>" + fmt(chargeAmount(ch)) + "</td>" +
               "<td data-label='' class='sticky-action'><button type='button' class='btn primary' data-charge-save='" + esc(ch.recordId) + "'" + (state.chargeEditBusy ? " disabled" : "") + ">儲存</button> " +
               "<button type='button' class='btn ghost' data-charge-cancel>取消</button>" +
               (state.chargeEditBusy ? "<div class='small muted' style='margin-top:4px'>正在寫入飛書…</div>" : "") +
@@ -1937,7 +1991,7 @@
             "<td data-label='單價' class='num'>" + fmt(ch.price) + (ch.curr && ch.curr !== "HKD" ? "<div class='small muted'>匯率 " + esc(ch.rate > 0 ? ch.rate : refRate(ch.curr)) + "</div>" : "") + "</td>" +
             "<td data-label='單位'>" + esc(ch.unit) + "</td>" +
             "<td data-label='數量' class='num'>" + fmtNum(ch.qty) + "</td>" +
-            "<td data-label='金額 (HKD)' class='num'>" + fmt(ch.amount) + "</td>" + del + "</tr>";
+            "<td data-label='金額 (HKD)' class='num'>" + fmt(chargeAmount(ch)) + "</td>" + del + "</tr>";
         }).join("");
       }
       function chargeTable(list, subtotal, label, deletable) {
@@ -3199,7 +3253,13 @@
         bindView();
         hydrateRealThumbs();
       }
-      function go(view) { state.view = view; render(); }
+      function go(view) {
+        state.view = view;
+        render();
+        if (state.dataMode === "live" && (view === "dashboard" || view === "cases" || view === "quotations") && Date.now() - LAST_LIVE_AT > 15000) {
+          bgRefreshLive(false);
+        }
+      }
       function openCase(ref) { state.detailRef = ref; state.view = "detail"; render(); }
 
       function bindView() {
@@ -4286,6 +4346,7 @@
             }
             state.chargeNotice = { ref: state.detailRef, msg: "收費行已由飛書刪除；總額約半分鐘後自動更新。" };
             refreshLive();
+            scheduleTotalsRefresh();
           }).catch(function (e) {
             state.chargeNotice = { ref: state.detailRef, error: "刪除收費失敗：" + (e && e.message ? e.message : "連線失敗") };
             render();
