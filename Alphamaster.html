@@ -695,8 +695,8 @@
           <button type="button" class="user-pill" data-pick-user="admin">admin</button>
           <button type="button" class="user-pill" data-pick-user="IT">IT</button>
         </div>
-        <label class="auth-label" id="login-user-label" for="login-user">Username</label>
-        <input class="auth-input" id="login-user" type="text" autocomplete="username" />
+        <label class="auth-label" id="login-user-label" for="login-user">Username or Email</label>
+        <input class="auth-input" id="login-user" type="text" inputmode="email" placeholder="Username or email@company.com" autocomplete="username" />
         <label class="auth-label" id="login-pass-label" for="login-pass">Password</label>
         <input class="auth-input" id="login-pass" type="password" autocomplete="current-password" />
         <div class="auth-error" id="login-error"></div>
@@ -5356,7 +5356,7 @@
       function applyAuthLang() {
         var set = function (id, txt) { var n = document.getElementById(id); if (n) n.textContent = txt; };
         set("login-title", tt("登入", "Sign In"));
-        set("login-user-label", tt("用戶名", "Username"));
+        set("login-user-label", tt("用戶名 / 電郵", "Username or Email"));
         set("login-pass-label", tt("密碼", "Password"));
         set("login-btn", tt("登入", "Sign In"));
         set("chg-title", tt("修改密碼", "Change Password"));
@@ -5584,25 +5584,38 @@
 
       function viewUsers() {
         if (!AUTH.user || AUTH.user.role !== "管理員") return "<div class='card'><p>" + esc(tt("只有管理員可以管理使用者帳戶。", "Only administrators can manage user accounts.")) + "</p></div>";
-        var h = "<div class='page-head'><h1>" + esc(tt("使用者管理", "User Management")) + "</h1></div>";
+        var h = "<div class='page-head'><div><h1>" + esc(tt("使用者管理與用戶清單", "User Management & Directory")) + "</h1><div class='sub'>" + esc(tt("管理系統登入帳戶、綁定電郵登入、重設密碼及查看操作紀錄", "Manage login accounts, Email sign-in addresses, password resets & audit logs")) + "</div></div>" +
+          "<button type='button' class='btn ghost small' id='users-export-csv'>" + esc(tt("匯出用戶清單 CSV", "Export Users CSV")) + "</button></div>";
         h += "<div class='card'><h3>" + esc(tt("新增使用者", "Add User")) + "</h3>" +
           "<div class='form-grid'>" +
-          "<label>" + esc(tt("用戶名", "Username")) + "<input id='nu-username' type='text' autocomplete='off'></label>" +
-          "<label>" + esc(tt("顯示名稱", "Display name")) + "<input id='nu-display' type='text' autocomplete='off'></label>" +
-          "<label>" + esc(tt("角色", "Role")) + "<select id='nu-role'><option value='一般'>" + esc(tt("一般", "Standard")) + "</option><option value='管理員'>" + esc(tt("管理員", "Administrator")) + "</option></select></label>" +
-          "</div><button class='btn primary' id='nu-create' type='button'>" + esc(tt("新增", "Add")) + "</button>" +
+          "<div class='field'><label for='nu-username'>" + esc(tt("用戶名（必填）", "Username *")) + "</label><input id='nu-username' type='text' autocomplete='off'></div>" +
+          "<div class='field'><label for='nu-display'>" + esc(tt("顯示名稱", "Display Name")) + "</label><input id='nu-display' type='text' autocomplete='off'></div>" +
+          "<div class='field'><label for='nu-email'>" + esc(tt("電郵（可用作 Email 登入）", "Email (for Email sign-in)")) + "</label><input id='nu-email' type='email' placeholder='name@alphamaster-logistics.com' autocomplete='off'></div>" +
+          "<div class='field'><label for='nu-role'>" + esc(tt("角色", "Role")) + "</label><select id='nu-role'><option value='一般'>" + esc(tt("一般", "Standard")) + "</option><option value='管理員'>" + esc(tt("管理員", "Administrator")) + "</option></select></div>" +
+          "</div><button class='btn primary' id='nu-create' type='button'>" + esc(tt("＋ 新增使用者", "+ Add User")) + "</button>" +
           "<div id='nu-result' class='auth-result'>" + (tempPwActive("nu") ? tempPwHtml() : "") + "</div></div>";
-        h += "<div class='card'><h3>" + esc(tt("現有使用者", "Existing Users")) + "</h3>";
+        h += "<div class='card' style='margin-top:16px'><div style='display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px'><h3 style='margin:0'>" + esc(tt("用戶清單（共 " + USERS_CACHE.rows.length + " 位）", "User Directory (" + USERS_CACHE.rows.length + ")")) + "</h3>" +
+          "<input id='users-search' class='search-input' type='search' placeholder='" + esc(tt("搜尋用戶名 / 名稱 / 電郵", "Search username / name / email")) + "' value='" + esc(state.userQuery || "") + "' /></div>";
         if (!USERS_CACHE.loaded) { h += "<p>" + esc(tt("載入中…", "Loading...")) + "</p>"; }
         else if (USERS_CACHE.error) { h += "<p>" + esc(tt("載入失敗：", "Failed to load: ")) + esc(USERS_CACHE.error) + "</p>"; }
         else {
-          h += "<table class='tbl'><thead><tr><th>" + esc(tt("用戶名", "Username")) + "</th><th>" + esc(tt("顯示名稱", "Display name")) + "</th><th>" + esc(tt("角色", "Role")) + "</th><th>" + esc(tt("狀態", "Status")) + "</th><th>" + esc(tt("最後登入", "Last sign-in")) + "</th><th></th></tr></thead><tbody>";
-          USERS_CACHE.rows.forEach(function (u) {
-            h += "<tr><td>" + esc(u.username) + "</td><td>" + esc(u.displayName) + "</td><td>" + esc(u.role === "管理員" ? tt("管理員", "Administrator") : tt("一般", "Standard")) + "</td><td>" + esc(u.active ? tt("啟用", "Active") : tt("已停用", "Disabled")) + (u.mustChange ? " / " + esc(tt("待改密碼", "must change password")) : "") + "</td><td>" + esc(u.lastLogin ? new Date(u.lastLogin).toLocaleString() : "-") + "</td><td>" +
-              "<button class='btn small' type='button' data-user-reset='" + esc(u.recordId) + "'>" + esc(tt("重設密碼", "Reset password")) + "</button> " +
+          var uq = (state.userQuery || "").toLowerCase();
+          var urows = USERS_CACHE.rows.filter(function (u) {
+            if (!uq) return true;
+            return ((u.username || "") + " " + (u.displayName || "") + " " + (u.email || "")).toLowerCase().indexOf(uq) >= 0;
+          });
+          h += "<div class='table-wrap'><table class='data'><thead><tr><th>" + esc(tt("用戶名", "Username")) + "</th><th>" + esc(tt("顯示名稱", "Display Name")) + "</th><th>" + esc(tt("登入電郵 (Email)", "Login Email")) + "</th><th>" + esc(tt("角色", "Role")) + "</th><th>" + esc(tt("狀態", "Status")) + "</th><th>" + esc(tt("最後登入", "Last Sign-In")) + "</th><th>" + esc(tt("操作", "Actions")) + "</th></tr></thead><tbody>";
+          urows.forEach(function (u) {
+            h += "<tr><td data-label='Username' class='mono'><strong>" + esc(u.username) + "</strong></td>" +
+              "<td data-label='Name'>" + esc(u.displayName || "—") + "</td>" +
+              "<td data-label='Email'><div style='display:flex;gap:6px;align-items:center'><input type='email' class='search-input user-email-in' data-uid='" + esc(u.recordId) + "' value='" + esc(u.email || "") + "' placeholder='email@company.com' style='min-width:170px;padding:5px 8px;font-size:13px' /><button class='btn small ghost' type='button' data-user-save-email='" + esc(u.recordId) + "'>" + esc(tt("儲存", "Save")) + "</button></div></td>" +
+              "<td data-label='Role'>" + esc(u.role === "管理員" ? tt("管理員", "Administrator") : tt("一般", "Standard")) + "</td>" +
+              "<td data-label='Status'>" + esc(u.active ? tt("啟用", "Active") : tt("已停用", "Disabled")) + (u.mustChange ? " / " + esc(tt("待改密碼", "must change pw")) : "") + "</td>" +
+              "<td data-label='Last Sign-In' class='mono small'>" + esc(u.lastLogin ? new Date(u.lastLogin).toLocaleString() : "-") + "</td>" +
+              "<td data-label='Actions'><button class='btn small' type='button' data-user-reset='" + esc(u.recordId) + "'>" + esc(tt("重設密碼", "Reset PW")) + "</button> " +
               "<button class='btn small ghost' type='button' data-user-toggle='" + esc(u.recordId) + "' data-active='" + (u.active ? "1" : "0") + "'>" + esc(u.active ? tt("停用", "Disable") : tt("啟用", "Enable")) + "</button></td></tr>";
           });
-          h += "</tbody></table><div id='users-result' class='auth-result'>" + (tempPwActive("users") ? tempPwHtml() : "") + "</div>";
+          h += "</tbody></table></div><div id='users-result' class='auth-result'>" + (tempPwActive("users") ? tempPwHtml() : "") + "</div>";
         }
         h += "</div>";
         var alogs = readAuditLog().slice(0, 50);
@@ -5620,17 +5633,56 @@
         nuBtn.addEventListener("click", function () {
           var un = document.getElementById("nu-username").value.trim();
           var dn = document.getElementById("nu-display").value.trim();
+          var em = ((document.getElementById("nu-email") || {}).value || "").trim().toLowerCase();
           var role = document.getElementById("nu-role").value;
           var res = document.getElementById("nu-result");
           if (!un) { res.textContent = tt("請輸入用戶名", "Please enter a username"); return; }
-          apiJson("/api/users", "POST", { username: un, displayName: dn || undefined, role: role }).then(function (r) {
+          apiJson("/api/users", "POST", { username: un, displayName: dn || undefined, email: em || undefined, role: role }).then(function (r) {
             if (r.status === 201 && r.body && r.body.ok) {
               setTempPw("nu", tt("已新增 ", "Created ") + un + tt("；臨時密碼：", "; temporary password: "), r.body.tempPassword);
               res.innerHTML = tempPwHtml(); bindTempPwCopy();
+              logAudit("新增使用者", un, em || role);
               USERS_CACHE.loaded = false; loadUsers();
             } else {
               res.textContent = tt("新增失敗：", "Failed: ") + ((r.body && r.body.error) || r.status);
             }
+          });
+        });
+        var uSearch = document.getElementById("users-search");
+        if (uSearch) {
+          var ut = null;
+          uSearch.addEventListener("input", function () {
+            state.userQuery = uSearch.value;
+            var pos = uSearch.selectionStart;
+            if (ut) clearTimeout(ut);
+            ut = setTimeout(function () { render(); var n = document.getElementById("users-search"); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} } }, 120);
+          });
+        }
+        var uExp = document.getElementById("users-export-csv");
+        if (uExp) {
+          uExp.addEventListener("click", function () {
+            var lines = [["Username", "Display Name", "Email", "Role", "Active", "Last Sign-In"].map(csvEsc).join(",")];
+            USERS_CACHE.rows.forEach(function (u) {
+              lines.push([u.username, u.displayName, u.email || "", u.role, u.active ? "Yes" : "No", u.lastLogin ? new Date(u.lastLogin).toISOString() : ""].map(csvEsc).join(","));
+            });
+            var a = document.createElement("a");
+            a.href = URL.createObjectURL(new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" }));
+            a.download = "alpha-users-" + todayStr() + ".csv";
+            a.click();
+          });
+        }
+        document.querySelectorAll("[data-user-save-email]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            var rid = b.getAttribute("data-user-save-email");
+            var inp = document.querySelector(".user-email-in[data-uid='" + rid + "']");
+            var email = inp ? inp.value.trim().toLowerCase() : "";
+            var old = b.textContent; b.textContent = "…"; b.disabled = true;
+            apiJson("/api/users/" + encodeURIComponent(rid), "PATCH", { email: email }).then(function (r) {
+              b.disabled = false;
+              b.textContent = (r.status === 200 && r.body && r.body.ok) ? "✓" : "!";
+              logAudit("更新用戶電郵", rid, email);
+              setTimeout(function () { b.textContent = old; USERS_CACHE.loaded = false; loadUsers(); }, 1000);
+            }).catch(function () { b.disabled = false; b.textContent = old; });
           });
         });
         document.querySelectorAll("[data-user-toggle]").forEach(function (b) {
