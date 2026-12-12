@@ -4,7 +4,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <link rel="icon" href="data:," />
+    <meta name="theme-color" content="#0b5fa5" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Alpha Master" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='9' fill='%230b5fa5'/%3E%3Cpath d='M7 22l11-12 11 12-4.2 1.8L18 16.5l-6.8 7.3L7 22z' fill='%23fff'/%3E%3Cpath d='M11 25.5h14' stroke='%237ec8ff' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='9' fill='%230b5fa5'/%3E%3Cpath d='M7 22l11-12 11 12-4.2 1.8L18 16.5l-6.8 7.3L7 22z' fill='%23fff'/%3E%3Cpath d='M11 25.5h14' stroke='%237ec8ff' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+    <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22ALPHA%20MASTER%20Logistics%20System%22%2C%22short_name%22%3A%22Alpha%20Master%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230b5fa5%22%2C%22theme_color%22%3A%22%230b5fa5%22%7D" />
     <title>ALPHA MASTER Logistics System</title>
     <link rel="preconnect" href="https://alpha-master-api.yan-lam.workers.dev" crossorigin />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -439,9 +445,17 @@
       }
 
       /* ---------- Responsive ---------- */
+      .mob-menu-btn { display: none; }
+      .qjump-btn { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 10px; margin: 2px 0 8px; border-radius: 8px; border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.10); color: inherit; font: inherit; font-size: 13px; cursor: pointer; }
+      .qjump-btn:hover { background: rgba(255,255,255,.18); }
+      .qjump-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; text-align: left; padding: 9px 10px; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); font: inherit; font-size: 13.5px; cursor: pointer; }
+      .qjump-item:hover { background: var(--surface-2); }
       @media (max-width: 900px) {
         .layout { grid-template-columns: 1fr; }
-        .sidebar { position: static; height: auto; padding: 14px 12px; flex-direction: row; flex-wrap: wrap; align-items: center; }
+        .sidebar { position: static; height: auto; padding: 12px; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+        .mob-menu-btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 8px; border: 1px solid rgba(255,255,255,.28); background: rgba(255,255,255,.14); color: inherit; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+        .sidebar.mob-collapsed .nav-btn, .sidebar.mob-collapsed .qjump-btn { display: none; }
+        .qjump-btn { width: auto; margin: 0; }
         .brand-block { border-bottom: 0; margin-bottom: 0; padding: 0 6px 0 2px; }
         .brand-name { font-size: 16.5px; }
         .nav-btn { width: auto; padding: 8px 11px; }
@@ -485,7 +499,7 @@
   </head>
   <body>
     <div class="layout">
-      <aside class="sidebar">
+      <aside class="sidebar mob-collapsed" id="sidebar">
         <div class="brand-block">
           <div style="display:flex;align-items:center;gap:10px">
             <svg width="30" height="30" viewBox="0 0 36 36" fill="none" aria-hidden="true" style="flex:0 0 auto">
@@ -499,12 +513,14 @@
             </div>
           </div>
         </div>
+        <button type="button" class="mob-menu-btn" id="mob-menu-btn" aria-expanded="false">☰ Menu</button>
         <div class="lang-row">
           <div class="lang-switch" role="group" aria-label="Language / 語言">
             <button type="button" data-set-lang="zh">中文</button>
             <button type="button" data-set-lang="en" class="active">EN</button>
           </div>
         </div>
+        <button type="button" class="qjump-btn" id="qjump-open"><span>🔍 <span id="qjump-btn-label">Quick Search</span></span><kbd style="opacity:.75;font-size:11px;padding:1px 5px;border:1px solid rgba(255,255,255,.3);border-radius:4px">/</kbd></button>
         <button class="nav-btn active" data-nav="dashboard" type="button">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
           <span data-nav-label>Dashboard</span>
@@ -654,6 +670,17 @@
           <button class="btn primary" id="em-send-btn" type="button">Send via Server</button>
           <a class="btn ghost" id="em-mailto-btn" href="#">Open Mail App</a>
         </div>
+      </div>
+    </div>
+
+    <!-- 全局快速搜尋 (/) -->
+    <div class="auth-overlay" id="qjump-overlay" style="display:none;align-items:flex-start;padding-top:10vh;">
+      <div class="auth-card" style="max-width:560px;padding:18px 18px 14px">
+        <div style="display:flex;align-items:center;gap:8px">
+          <input class="auth-input" id="qjump-input" type="search" placeholder="Search Job No. / MAWB / HAWB / Quotation / Invoice / Customer…" autocomplete="off" />
+          <button type="button" class="btn ghost small" id="qjump-close">Esc</button>
+        </div>
+        <div id="qjump-results" style="max-height:55vh;overflow:auto;margin-top:10px"></div>
       </div>
     </div>
 
@@ -1247,6 +1274,13 @@
         ["：", ": "],
         ["「", ""],
         ["」", ""],
+        ["複製 WhatsApp 進度", "Copy WhatsApp Update"],
+        ["追蹤航班", "Track AWB"],
+        ["今日待辦提醒", "Action Reminders"],
+        ["今日暫無逾期或臨近待辦事項", "No urgent or overdue reminders today"],
+        ["3 日內啟運未填提單", "ETD within 3 days (no AWB/BL)"],
+        ["報價 7 日內到期", "Quotation expiring within 7 days"],
+        ["發票逾期 30 日未收", "Invoice overdue 30+ days"],
         ["複製此個案", "Clone Case"],
         ["取消複製", "Cancel Clone"],
         ["月度業績與毛利報表", "Monthly Revenue & Profit Report"],
@@ -2227,11 +2261,60 @@
           "</div>" +
           (leaks.length ? '<h2 class="section-title">漏開票警告</h2>' + leakHtml : "") +
           (state.staleCacheTs ? '<div class="alert-box" style="margin-bottom:14px"><span aria-hidden="true">⚠</span><span>飛書暫時重整索引或連線不穩，現顯示上次正常快取（' + esc(new Date(state.staleCacheTs).toLocaleTimeString()) + '），系統會於稍後自動重試。</span></div>' : "") +
+          dashboardRemindersHtml() +
           dashboardReportHtml() +
           '<h2 class="section-title">最近個案</h2>' + caseTable(recent, true) +
           '<div class="footer-note">參考匯率（飛書「Exchange rate」表）：CNY = HKD ' + (FX_HKD.CNY || 1.153) + ' · USD = HKD ' + (FX_HKD.USD || 7.85) + '。個別收費行可另設匯率覆蓋。金額以飛書 Base 記錄的 TOTAL 為準；逐行金額以 2 位小數顯示，相加或與總額相差 0.01。</div>';
       }
 
+      function dashboardRemindersHtml() {
+        var now = new Date();
+        var today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+        var dayMs = 86400000;
+        var items = [];
+        CASES.forEach(function (c) {
+          if (c.status === "結案" || c.status === "已收款" || !c.etd) return;
+          var dt = Date.parse(c.etd);
+          if (!isNaN(dt)) {
+            var diff = Math.round((dt - today) / dayMs);
+            if (diff >= 0 && diff <= 3 && !c.mawb && !c.hawb) {
+              items.push({ kind: "3 日內啟運未填提單", ref: c.ref, nav: "case", sub: (c.shipper || "") + " · ETD " + fmtDate(c.etd) });
+            }
+          }
+        });
+        QUOTATIONS.forEach(function (q) {
+          if ((q.status !== "草稿" && q.status !== "已發送") || !q.validUntil) return;
+          var dt = Date.parse(q.validUntil);
+          if (!isNaN(dt)) {
+            var diff = Math.round((dt - today) / dayMs);
+            if (diff >= 0 && diff <= 7) {
+              items.push({ kind: "報價 7 日內到期", ref: q.no, nav: "quotations", sub: (q.customer || "") + " · " + fmtDate(q.validUntil) });
+            }
+          }
+        });
+        INVOICES.forEach(function (i) {
+          if (i.cat !== "客人發票" || i.pay === "已收" || !i.date) return;
+          var dt = Date.parse(i.date);
+          if (!isNaN(dt)) {
+            var days = Math.floor((today - dt) / dayMs);
+            if (days >= 30) {
+              items.push({ kind: "發票逾期 30 日未收", ref: i.no, nav: "invoices", sub: i.curr + " " + fmt(i.total) + " · " + days + "d" });
+            }
+          }
+        });
+        if (!items.length) {
+          return '<div class="gen-notice" style="margin-top:14px">✓ 今日待辦提醒：今日暫無逾期或臨近待辦事項。</div>';
+        }
+        return '<div class="card" style="margin-top:14px"><h2 class="section-title" style="margin-top:0">今日待辦提醒（' + items.length + '）</h2>' +
+          items.slice(0, 10).map(function (it) {
+            var link = it.nav === "case"
+              ? '<a href="#" class="ref-link mono" data-open-case="' + esc(it.ref) + '"><strong>' + esc(it.ref) + '</strong></a>'
+              : '<a href="#" class="ref-link mono" data-nav-go="' + esc(it.nav) + '"><strong>' + esc(it.ref) + '</strong></a>';
+            return '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);flex-wrap:wrap">' +
+              '<span><span class="badge badge-warn">' + esc(it.kind) + '</span> ' + link + '</span>' +
+              '<span class="small muted">' + esc(it.sub) + '</span></div>';
+          }).join("") + '</div>';
+      }
       function caseMonthOf(c) {
         var d = c.createdAt || c.etd || "";
         return /^\d{4}-\d{2}/.test(d) ? d.slice(0, 7) : "未填日期";
@@ -2380,7 +2463,9 @@
           '<div class="page-head"><div><h1 class="mono" style="letter-spacing:.02em">' + esc(c.ref) + "</h1>" +
           '<div class="sub">' + esc(detailTitle) +
           (c.pending ? ' <span class="badge badge-warn">' + esc(c.pending) + "</span>" : "") + '</div></div>' +
-          '<button class="btn ghost" type="button" data-clone-case="' + esc(c.ref) + '">複製此個案</button></div>';
+          '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+          '<button class="btn ghost" type="button" data-copy-wa="' + esc(c.ref) + '">複製 WhatsApp 進度</button>' +
+          '<button class="btn ghost" type="button" data-clone-case="' + esc(c.ref) + '">複製此個案</button></div></div>';
 
         if (hasLeak(ref)) {
           h += '<div class="alert-box" style="margin-bottom:14px"><span aria-hidden="true">⚠</span><span>漏開票提示：本案已收供應商發票，未向客人開票。<a href="#" data-nav-go="suppliercheck">去外判發票核對 →</a></span></div>';
@@ -2448,7 +2533,9 @@
             kv("件數 PCS", c.pcs == null ? "" : c.pcs + (c.pcsNote ? "（" + c.pcsNote + "）" : "")) +
             kv("毛重 Gross Weight (KG)", c.gross == null ? "" : fmtNum(c.gross)) +
             kv(c.cbmLabel || "計費重量/CBM", c.chargeable == null ? "" : fmtNum(c.chargeable)) +
-            kv(c.type === "海運" ? "MBL No." : "MAWB No.", c.mawb) +
+            (c.mawb
+              ? '<div class="kv"><div class="k">' + esc(c.type === "海運" ? "MBL No." : "MAWB No.") + '</div><div class="v"><span class="mono">' + esc(c.mawb) + '</span> <a class="preview-link small" target="_blank" rel="noopener" href="https://www.17track.net/en/track?nums=' + encodeURIComponent(c.mawb.replace(/\s+/g, "")) + '">追蹤航班 ↗</a></div></div>'
+              : kv(c.type === "海運" ? "MBL No." : "MAWB No.", "")) +
             kv(c.type === "海運" ? "HBL No." : "HAWB No.", c.hawb) +
             kv("Booking / S/O No.", c.booking) +
             kv("櫃號", c.container) +
@@ -4812,7 +4899,7 @@
       document.addEventListener("click", function (ev) {
         if (ev.target && ev.target.id === "preview-overlay") { closePreview(); return; }
         if (ev.target && ev.target.closest && ev.target.closest("[data-file-link]")) return;
-        var t = ev.target.closest("[data-nav],[data-nav-go],[data-open-case],[data-clone-case],[data-toggle-lock],[data-email-quote],[data-email-inv],[data-email-stmt],[data-seg],[data-newtype],[data-open-intake],[data-ai-demo],[data-ai-reset],[data-ai-open],[data-reset-triggers],[data-preview-doc],[data-preview-invoice],[data-close-preview],[data-check-bill],[data-clear-supplier],[data-notice-refresh],[data-del-charge],[data-gen-invoice],[data-action]");
+        var t = ev.target.closest("[data-nav],[data-nav-go],[data-open-case],[data-clone-case],[data-copy-wa],[data-toggle-lock],[data-email-quote],[data-email-inv],[data-email-stmt],[data-seg],[data-newtype],[data-open-intake],[data-ai-demo],[data-ai-reset],[data-ai-open],[data-reset-triggers],[data-preview-doc],[data-preview-invoice],[data-close-preview],[data-check-bill],[data-clear-supplier],[data-notice-refresh],[data-del-charge],[data-gen-invoice],[data-action]");
         if (!t) return;
         if (t.hasAttribute("data-action") && t.getAttribute("data-action") === "toggle-charge-card") { state.chargeCardOpen = !state.chargeCardOpen; render(); }
         else if (t.hasAttribute("data-action") && t.getAttribute("data-action") === "toggle-pay") { togglePay(t.getAttribute("data-invoice-id"), t.getAttribute("data-next-pay")); }
@@ -4862,6 +4949,42 @@
             state.invoiceNotice = { ref: state.detailRef, error: e && e.message ? e.message : "連線失敗" };
             render();
           });
+        }
+        else if (t.hasAttribute("data-copy-wa")) {
+          var wref = t.getAttribute("data-copy-wa");
+          var wc = findCase(wref);
+          if (wc) {
+            var en = state.lang === "en";
+            var lines = en ? [
+              "ALPHA MASTER LOGISTICS — Shipment Update",
+              "Ref: " + wc.ref,
+              "Route: " + (wc.pol || "—") + " → " + (wc.pod || "—"),
+              wc.flight ? ("Flight/Vessel: " + wc.flight) : "",
+              (wc.etd || wc.eta) ? ("ETD: " + (wc.etd || "—") + " | ETA: " + (wc.eta || "—")) : "",
+              wc.mawb ? ("MAWB/MBL: " + wc.mawb) : "",
+              wc.hawb ? ("HAWB/HBL: " + wc.hawb) : "",
+              (wc.pcs != null || wc.gross != null) ? ("Cargo: " + (wc.pcs != null ? wc.pcs + " PCS" : "") + (wc.gross != null ? " / " + wc.gross + " KG" : "")) : "",
+              "Status: " + trText(wc.status || "處理中")
+            ] : [
+              "ALPHA MASTER 貨件進度更新",
+              "個案編號：" + wc.ref,
+              "航線：" + (wc.pol || "—") + " → " + (wc.pod || "—"),
+              wc.flight ? ("航班／船名：" + wc.flight) : "",
+              (wc.etd || wc.eta) ? ("ETD：" + (wc.etd || "—") + " ｜ ETA：" + (wc.eta || "—")) : "",
+              wc.mawb ? ("MAWB/MBL：" + wc.mawb) : "",
+              wc.hawb ? ("HAWB/HBL：" + wc.hawb) : "",
+              (wc.pcs != null || wc.gross != null) ? ("貨物：" + (wc.pcs != null ? wc.pcs + " 件" : "") + (wc.gross != null ? " / " + wc.gross + " KG" : "")) : "",
+              "目前狀態：" + (wc.status || "處理中")
+            ];
+            var txt = lines.filter(Boolean).join("\n");
+            var doneWa = function () {
+              var old = t.textContent;
+              t.textContent = en ? "Copied ✓" : "已複製 ✓";
+              setTimeout(function () { t.textContent = old; }, 2000);
+            };
+            if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(doneWa).catch(doneWa);
+            else { var ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch (e) {} document.body.removeChild(ta); doneWa(); }
+          }
         }
         else if (t.hasAttribute("data-toggle-lock")) {
           if (!isAdminUser()) return;
@@ -5421,6 +5544,81 @@
         }
         render();
         updateUserChip();
+        var mobBtn = document.getElementById("mob-menu-btn");
+        var sbEl = document.getElementById("sidebar");
+        if (mobBtn && sbEl) {
+          mobBtn.addEventListener("click", function () {
+            var col = sbEl.classList.toggle("mob-collapsed");
+            mobBtn.setAttribute("aria-expanded", col ? "false" : "true");
+          });
+          sbEl.addEventListener("click", function (ev) {
+            if (ev.target && ev.target.closest && ev.target.closest(".nav-btn")) sbEl.classList.add("mob-collapsed");
+          });
+        }
+        var qjOv = document.getElementById("qjump-overlay");
+        var qjIn = document.getElementById("qjump-input");
+        var qjRes = document.getElementById("qjump-results");
+        var renderQJump = function (q) {
+          if (!qjRes) return;
+          var low = (q || "").trim().toLowerCase();
+          var hits = [];
+          CASES.forEach(function (c) {
+            if (!low || (c.ref + " " + c.shipper + " " + c.consignee + " " + c.mawb + " " + c.hawb + " " + c.pol + " " + c.pod).toLowerCase().indexOf(low) >= 0) {
+              hits.push({ tag: tt("個案", "Case"), title: c.ref, sub: (c.shipper || "—") + (c.pol || c.pod ? " · " + c.pol + "→" + c.pod : ""), nav: "case", ref: c.ref });
+            }
+          });
+          QUOTATIONS.forEach(function (q2) {
+            if (low && (q2.no + " " + q2.customer).toLowerCase().indexOf(low) >= 0) {
+              hits.push({ tag: tt("報價", "Quote"), title: q2.no, sub: q2.customer || "", nav: "quotations" });
+            }
+          });
+          INVOICES.forEach(function (iv) {
+            if (low && (iv.no + " " + iv.case).toLowerCase().indexOf(low) >= 0) {
+              hits.push({ tag: tt("發票", "Inv"), title: iv.no, sub: iv.case + " · " + iv.curr + " " + fmt(iv.total), nav: "invoices" });
+            }
+          });
+          CUSTOMERS.forEach(function (cu) {
+            if (low && (cu.name + " " + cu.contact + " " + cu.phone + " " + cu.email).toLowerCase().indexOf(low) >= 0) {
+              hits.push({ tag: tt("客戶", "Client"), title: cu.name, sub: cu.contact || cu.email || "", nav: "customers" });
+            }
+          });
+          if (!hits.length) { qjRes.innerHTML = '<div class="muted small" style="padding:10px">' + esc(tt("找不到相符項目。", "No matching records.")) + '</div>'; return; }
+          qjRes.innerHTML = hits.slice(0, 14).map(function (x, i) {
+            return '<button type="button" class="qjump-item" data-qj-nav="' + esc(x.nav) + '" data-qj-ref="' + esc(x.ref || "") + '"><span><span class="badge badge-info">' + esc(x.tag) + '</span> <strong class="mono">' + esc(x.title) + '</strong></span><span class="small muted">' + esc(x.sub) + '</span></button>';
+          }).join("");
+        };
+        var openQJump = function () {
+          if (!qjOv) return;
+          qjOv.style.display = "flex";
+          if (qjIn) { qjIn.value = ""; qjIn.placeholder = tt("搜尋 Job No. / MAWB / HAWB / 報價 / 發票 / 客戶…", "Search Job No. / MAWB / HAWB / Quotation / Invoice / Customer…"); qjIn.focus(); }
+          renderQJump("");
+        };
+        var closeQJump = function () { if (qjOv) qjOv.style.display = "none"; };
+        var qjOpenBtn = document.getElementById("qjump-open");
+        if (qjOpenBtn) qjOpenBtn.addEventListener("click", openQJump);
+        var qjCloseBtn = document.getElementById("qjump-close");
+        if (qjCloseBtn) qjCloseBtn.addEventListener("click", closeQJump);
+        if (qjOv) qjOv.addEventListener("click", function (ev) { if (ev.target === qjOv) closeQJump(); });
+        if (qjIn) qjIn.addEventListener("input", function () { renderQJump(qjIn.value); });
+        if (qjRes) {
+          qjRes.addEventListener("click", function (ev) {
+            var btn = ev.target && ev.target.closest ? ev.target.closest("[data-qj-nav]") : null;
+            if (!btn) return;
+            var nav = btn.getAttribute("data-qj-nav"), r = btn.getAttribute("data-qj-ref");
+            closeQJump();
+            if (nav === "case" && r) openCase(r);
+            else go(nav);
+          });
+        }
+        document.addEventListener("keydown", function (ev) {
+          if (ev.key === "Escape") { closeQJump(); return; }
+          var tag = (ev.target && ev.target.tagName) || "";
+          var inField = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+          if (((ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === "k") || (ev.key === "/" && !inField)) {
+            ev.preventDefault();
+            openQJump();
+          }
+        });
         var emClose = document.getElementById("em-close");
         if (emClose) emClose.addEventListener("click", function () { var ov = document.getElementById("email-overlay"); if (ov) ov.style.display = "none"; });
         ["em-to", "em-subj", "em-body"].forEach(function (id) { var n = document.getElementById(id); if (n) n.addEventListener("input", updateMailtoHref); });
