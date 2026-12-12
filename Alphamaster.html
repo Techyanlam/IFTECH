@@ -168,15 +168,34 @@
       .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
       .page-head h1 { font-size: 24px; margin: 0; font-weight: 900; letter-spacing: .01em; }
       .page-head .sub { color: var(--ink-2); font-size: 13.5px; margin-top: 2px; }
-      h2.section-title { font-size: 16.5px; font-weight: 700; margin: 26px 0 10px; display: flex; align-items: center; gap: 8px; }
+      h2.section-title { font-size: 16.5px; font-weight: 700; margin: 26px 0 10px; padding-left: 10px; border-left: 4px solid var(--brand); display: flex; align-items: center; gap: 8px; }
       h2.section-title:first-child { margin-top: 0; }
 
       /* ---------- Cards & KPI ---------- */
       .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(168px, 1fr)); gap: 12px; }
       .kpi {
-        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        background: var(--surface); border: 1px solid var(--line); border-top: 3px solid var(--brand); border-radius: 12px;
         padding: 14px 16px; box-shadow: var(--shadow);
       }
+      .kpi.money { border-top-color: var(--ok); }
+      .kpi.danger { border-top-color: var(--danger); }
+      .user-pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
+      .user-pill { padding: 6px 13px; font-size: 13.5px; font-weight: 600; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface-2); color: var(--ink-2); cursor: pointer; min-height: 36px; }
+      .user-pill.active { background: linear-gradient(135deg, #1c74b2, #0b5fa5); color: #fff; border-color: #0b5fa5; }
+      .quick-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 14px 0 4px; }
+      .qa-card { display: flex; flex-direction: column; gap: 3px; text-align: left; border: 0; border-radius: 12px; padding: 14px 16px; color: #fff; cursor: pointer; background: linear-gradient(135deg, #1c74b2, #0b5fa5); box-shadow: var(--shadow); font: inherit; }
+      .qa-card.b { background: linear-gradient(135deg, #1f7a66, #145c4b); }
+      .qa-card.c { background: linear-gradient(135deg, #436c96, #2b4b6f); }
+      .qa-card:active { opacity: .88; }
+      .qa-card .qa-t { font-size: 15px; font-weight: 700; }
+      .qa-card .qa-d { font-size: 12px; opacity: .88; }
+      .bar-row { display: flex; align-items: center; gap: 10px; margin: 8px 0; font-size: 13px; }
+      .bar-row .bl { width: 135px; text-align: right; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-shrink: 0; }
+      .bar-row .bt { flex: 1; background: var(--surface-2); border-radius: 6px; height: 18px; overflow: hidden; border: 1px solid var(--line); }
+      .bar-row .bf { height: 100%; background: linear-gradient(90deg, #1c74b2, #0b5fa5); border-radius: 5px; min-width: 4px; }
+      .bar-row .bv { width: 126px; text-align: right; font-variant-numeric: tabular-nums; flex-shrink: 0; font-weight: 600; }
+      table.data tbody tr:nth-child(even) { background: var(--surface-2); }
+      @media (max-width: 600px) { .quick-actions { grid-template-columns: 1fr; } .bar-row .bl { width: 92px; } .bar-row .bv { width: 98px; font-size: 12px; } }
       .kpi .k-label { font-size: 12.5px; color: var(--ink-3); font-weight: 500; letter-spacing: .05em; }
       .kpi .k-value { font-size: 25px; font-weight: 900; margin-top: 2px; font-variant-numeric: tabular-nums; }
       .kpi .k-note { font-size: 12.5px; color: var(--ink-2); margin-top: 2px; }
@@ -669,6 +688,13 @@
         </div>
         <h2 id="login-title">Sign In</h2>
         <div class="auth-sub" id="login-sub">ALPHA MASTER LOGISTICS LIMITED</div>
+        <div class="user-pills" id="login-user-pills">
+          <button type="button" class="user-pill" data-pick-user="Iris">Iris</button>
+          <button type="button" class="user-pill" data-pick-user="Johnson">Johnson</button>
+          <button type="button" class="user-pill" data-pick-user="Queenie">Queenie</button>
+          <button type="button" class="user-pill" data-pick-user="admin">admin</button>
+          <button type="button" class="user-pill" data-pick-user="IT">IT</button>
+        </div>
         <label class="auth-label" id="login-user-label" for="login-user">Username</label>
         <input class="auth-input" id="login-user" type="text" autocomplete="username" />
         <label class="auth-label" id="login-pass-label" for="login-pass">Password</label>
@@ -785,7 +811,7 @@
     <script>
       "use strict";
       var content = document.getElementById("content");
-      var state = { view: "dashboard", lang: "en", caseType: "全部", caseDir: "全部", caseStatus: "全部", casePort: "全部", caseQuery: "", caseSortKey: "created", caseSortDir: -1, detailRef: null, newType: "空運", openedIntakes: {}, docTriggers: defaultDocTriggers(), intakeAi: { stage: "idle", fileName: "", preview: "", openedRef: null }, statusNotice: null, supplierQuery: "", supplierSubmitted: "", dataMode: "loading", workerVersion: "", statusBusy: false, newCaseBusy: false, intakeBusy: false, intakeResult: null, chargeBusy: false, templateBusy: false, payBusy: false, chargeCardOpen: false, invoiceBusy: false, chargeNotice: null, invoiceNotice: null, pendingDeleteCharge: "", quoteStatus: "全部", quoteType: "全部", quoteCustomer: "全部", quoteQuery: "", quoteBusy: false, quoteNotice: null, refreshing: false, quoteDocWatch: null, invCat: "全部", invPay: "全部", invQuery: "", custQuery: "", custBusy: false, editCustId: "", custImport: null, custImportMsg: null, custEditBusy: false, custImportBusy: false, newQuoteId: "", newQuotePrefill: null, newCustomerId: "", editCaseRef: "", caseEditBusy: false, caseEditErr: "", editChargeId: "", chargeEditBusy: false, chargeEditErr: "", editRateId: "", rateEditBusy: false, rateEditErr: "", rateCat: "全部", repMonth: "全部", repCustomer: "全部", repType: "全部", stmtMonth: "全部", stmtStatus: "全部", stmtQuery: "", stmtGenBusy: false, stmtNotice: null, staleCacheTs: 0, unlockedCases: {}, supQuery: "", supPayFilter: "全部", supNotice: null, supBusy: false };
+      var state = { view: "dashboard", lang: "en", caseType: "全部", caseDir: "全部", caseStatus: "全部", casePort: "全部", caseQuery: "", caseSortKey: "created", caseSortDir: -1, detailRef: null, newType: "空運", openedIntakes: {}, docTriggers: defaultDocTriggers(), intakeAi: { stage: "idle", fileName: "", preview: "", openedRef: null }, statusNotice: null, supplierQuery: "", supplierSubmitted: "", dataMode: "loading", workerVersion: "", statusBusy: false, newCaseBusy: false, intakeBusy: false, intakeResult: null, chargeBusy: false, templateBusy: false, payBusy: false, chargeCardOpen: false, invoiceBusy: false, chargeNotice: null, invoiceNotice: null, pendingDeleteCharge: "", quoteStatus: "全部", quoteType: "全部", quoteCustomer: "全部", quoteQuery: "", quoteBusy: false, quoteNotice: null, refreshing: false, quoteDocWatch: null, invCat: "全部", invPay: "全部", invQuery: "", custQuery: "", custBusy: false, editCustId: "", custImport: null, custImportMsg: null, custEditBusy: false, custImportBusy: false, newQuoteId: "", newQuotePrefill: null, newCustomerId: "", editCaseRef: "", caseEditBusy: false, caseEditErr: "", editChargeId: "", chargeEditBusy: false, chargeEditErr: "", editRateId: "", rateEditBusy: false, rateEditErr: "", rateCat: "全部", repMonth: "全部", repCustomer: "全部", repType: "全部", repFrom: "", repTo: "", stmtMonth: "全部", stmtStatus: "全部", stmtQuery: "", stmtGenBusy: false, stmtNotice: null, staleCacheTs: 0, unlockedCases: {}, supQuery: "", supPayFilter: "全部", supNotice: null, supBusy: false };
 
       /* ---------- 中英文切換（介面文字；貨物資料本身不翻譯） ---------- */
       var ZH_EN = [
@@ -1316,6 +1342,13 @@
         ["：", ": "],
         ["「", ""],
         ["」", ""],
+        ["客戶營業額排行 Top 6", "Top 6 Customers by Revenue"],
+        ["業務類型營業額佔比", "Revenue Share by Business Type"],
+        ["手動開空運／海運／派送新單", "Create Air / Sea / Local shipment"],
+        ["影相或上載落單紙由 AI 辨識", "Upload order screenshot for AI OCR"],
+        ["建立報價單並自動生成 PDF", "Create quotation & auto-generate PDF"],
+        ["開始日期", "From Date"],
+        ["結束日期", "To Date"],
         ["複製 WhatsApp 進度", "Copy WhatsApp Update"],
         ["追蹤航班", "Track AWB"],
         ["今日待辦提醒", "Action Reminders"],
@@ -2301,9 +2334,15 @@
           '<div class="kpi danger"><div class="k-label">漏開票提示</div><div class="k-value">' + leaks.length + ' 宗</div><div class="k-note">已收供應商發票、未向客人開票</div></div>' +
           '<div class="kpi"><div class="k-label">待核對落單</div><div class="k-value">' + pendingIntake + ' 份</div><div class="k-note">客人落單認讀待處理</div></div>' +
           "</div>" +
+          '<div class="quick-actions">' +
+          '<button type="button" class="qa-card" data-nav-go="newcase"><span class="qa-t">＋ 開新單</span><span class="qa-d">手動開空運／海運／派送新單</span></button>' +
+          '<button type="button" class="qa-card b" data-nav-go="intake"><span class="qa-t">📷 AI 落單認讀</span><span class="qa-d">影相或上載落單紙由 AI 辨識</span></button>' +
+          '<button type="button" class="qa-card c" data-nav-go="quotations"><span class="qa-t">📄 新增報價</span><span class="qa-d">建立報價單並自動生成 PDF</span></button>' +
+          '</div>' +
           (leaks.length ? '<h2 class="section-title">漏開票警告</h2>' + leakHtml : "") +
           (state.staleCacheTs ? '<div class="alert-box" style="margin-bottom:14px"><span aria-hidden="true">⚠</span><span>飛書暫時重整索引或連線不穩，現顯示上次正常快取（' + esc(new Date(state.staleCacheTs).toLocaleTimeString()) + '），系統會於稍後自動重試。</span></div>' : "") +
           dashboardRemindersHtml() +
+          dashboardChartsHtml() +
           dashboardReportHtml() +
           '<h2 class="section-title">最近個案</h2>' + caseTable(recent, true) +
           '<div class="footer-note">參考匯率（飛書「Exchange rate」表）：CNY = HKD ' + (FX_HKD.CNY || 1.153) + ' · USD = HKD ' + (FX_HKD.USD || 7.85) + '。個別收費行可另設匯率覆蓋。金額以飛書 Base 記錄的 TOTAL 為準；逐行金額以 2 位小數顯示，相加或與總額相差 0.01。</div>';
@@ -2357,13 +2396,44 @@
               '<span class="small muted">' + esc(it.sub) + '</span></div>';
           }).join("") + '</div>';
       }
+      function dashboardChartsHtml() {
+        var byCust = {}, byType = {}, totalRev = 0;
+        CASES.forEach(function (c) {
+          var rev = totals(c.ref).rev || 0;
+          totalRev += rev;
+          var cn = c.shipper || "未填客戶";
+          byCust[cn] = (byCust[cn] || 0) + rev;
+          var tp = c.type || "其他";
+          if (!byType[tp]) byType[tp] = { rev: 0, count: 0 };
+          byType[tp].rev += rev; byType[tp].count++;
+        });
+        var custArr = Object.keys(byCust).map(function (k) { return { name: k, val: byCust[k] }; }).sort(function (a, b) { return b.val - a.val; }).slice(0, 6);
+        var maxCust = custArr.length && custArr[0].val > 0 ? custArr[0].val : 1;
+        var custBars = custArr.length ? custArr.map(function (x) {
+          var pct = Math.max(2, Math.round((x.val / maxCust) * 100));
+          return '<div class="bar-row"><div class="bl" title="' + esc(x.name) + '">' + esc(x.name) + '</div><div class="bt"><div class="bf" style="width:' + pct + '%"></div></div><div class="bv">HKD ' + fmt(x.val) + '</div></div>';
+        }).join("") : '<div class="muted small">暫無個案收費數據。</div>';
+        var typeArr = Object.keys(byType).map(function (k) { return { name: k, val: byType[k].rev, count: byType[k].count }; }).sort(function (a, b) { return b.val - a.val; });
+        var maxType = typeArr.length && typeArr[0].val > 0 ? typeArr[0].val : 1;
+        var typeBars = typeArr.length ? typeArr.map(function (x) {
+          var pct = Math.max(2, Math.round((x.val / maxType) * 100));
+          var share = totalRev > 0 ? " (" + Math.round((x.val / totalRev) * 100) + "%)" : "";
+          return '<div class="bar-row"><div class="bl">' + esc(x.name) + ' (' + x.count + ')</div><div class="bt"><div class="bf" style="width:' + pct + '%"></div></div><div class="bv">HKD ' + fmt(x.val) + share + '</div></div>';
+        }).join("") : '<div class="muted small">暫無個案數據。</div>';
+        return '<div class="two-col" style="margin-top:14px">' +
+          '<div class="card"><h2 class="section-title" style="margin-top:0">客戶營業額排行 Top 6</h2>' + custBars + '</div>' +
+          '<div class="card"><h2 class="section-title" style="margin-top:0">業務類型營業額佔比</h2>' + typeBars + '</div></div>';
+      }
       function caseMonthOf(c) {
         var d = c.createdAt || c.etd || "";
         return /^\d{4}-\d{2}/.test(d) ? d.slice(0, 7) : "未填日期";
       }
       function reportFilteredCases() {
         return CASES.filter(function (c) {
+          var d = (c.createdAt || c.etd || "").slice(0, 10);
           if (state.repMonth !== "全部" && caseMonthOf(c) !== state.repMonth) return false;
+          if (state.repFrom && (!d || d < state.repFrom)) return false;
+          if (state.repTo && (!d || d > state.repTo)) return false;
           if (state.repCustomer !== "全部" && (c.shipper || "") !== state.repCustomer) return false;
           if (state.repType !== "全部" && c.type !== state.repType) return false;
           return true;
@@ -2399,6 +2469,8 @@
           '<button type="button" class="btn ghost small" id="dash-export-report">匯出報表 CSV (Excel)</button></div>' +
           '<div class="toolbar" style="margin-bottom:12px">' +
           '<select id="rep-month" class="search-input">' + mOpts + '</select>' +
+          '<input id="rep-from" type="date" class="search-input" value="' + esc(state.repFrom || "") + '" title="開始日期" aria-label="開始日期" />' +
+          '<input id="rep-to" type="date" class="search-input" value="' + esc(state.repTo || "") + '" title="結束日期" aria-label="結束日期" />' +
           '<select id="rep-customer" class="search-input">' + cOpts + '</select>' +
           '<select id="rep-type" class="search-input">' + tOpts + '</select></div>' +
           '<div class="summary-strip" style="margin-bottom:12px">' +
@@ -3956,6 +4028,10 @@
         bindDebouncedSearch("cust-search", "custQuery");
         var repM = document.getElementById("rep-month");
         if (repM) repM.addEventListener("change", function () { state.repMonth = repM.value; render(); });
+        var repF = document.getElementById("rep-from");
+        if (repF) repF.addEventListener("change", function () { state.repFrom = repF.value; render(); });
+        var repTo = document.getElementById("rep-to");
+        if (repTo) repTo.addEventListener("change", function () { state.repTo = repTo.value; render(); });
         var repC = document.getElementById("rep-customer");
         if (repC) repC.addEventListener("change", function () { state.repCustomer = repC.value; render(); });
         var repT = document.getElementById("rep-type");
@@ -5689,6 +5765,19 @@
                 if (st) st.textContent = apiErrorText(r, tt("寄送失敗", "Send failed"));
               }
             }).catch(function () { emSend.disabled = false; if (st) st.textContent = tt("連線失敗", "Connection failed"); });
+          });
+        }
+        var pillBox = document.getElementById("login-user-pills");
+        if (pillBox) {
+          pillBox.addEventListener("click", function (ev) {
+            var b = ev.target && ev.target.closest ? ev.target.closest("[data-pick-user]") : null;
+            if (!b) return;
+            var u = b.getAttribute("data-pick-user");
+            pillBox.querySelectorAll(".user-pill").forEach(function (x) { x.classList.toggle("active", x === b); });
+            var uIn = document.getElementById("login-user");
+            var pIn = document.getElementById("login-pass");
+            if (uIn) uIn.value = u;
+            if (pIn) pIn.focus();
           });
         }
         var lb = document.getElementById("login-btn"); if (lb) lb.addEventListener("click", doLogin);
